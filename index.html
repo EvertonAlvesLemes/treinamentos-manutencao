@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treinamentos de Manutenção</title>
+<meta property="og:title" content="Treinamentos de Manutenção">
+<meta property="og:description" content="Aulas, bônus de bancada e mapas de diagnóstico da equipe de manutenção">
+<meta property="og:image" content="thumb.jpg">
+<style>
+/* Mesmo visual do EstoquePro: azul institucional TEL + verde da marca, vidro fosco, sidebar em pílula.
+   Layout: sidebar de ícones à esquerda, topo com título e ações, conteúdo em cards; leitor de páginas em tela própria. */
+:root {
+  --tel-blue: #0b62b3; --tel-blue-2: #1677cc; --tel-blue-dark: #084c8d; --tel-green: #8cc63f; --tel-green-dark: #5e9a1f;
+  --bg-1: #e4eef8; --bg-2: #f2f6fa; --bg-3: #eaf4e3;
+  --glass: rgba(255,255,255,.72); --glass-strong: rgba(255,255,255,.92); --glass-border: rgba(255,255,255,.9);
+  --surface-2: rgba(236,243,250,.85); --border: rgba(11,60,110,.1);
+  --text: #16263a; --muted: #5d6d82; --primary: var(--tel-blue); --primary-2: var(--tel-blue-2); --primary-soft: rgba(11,98,179,.09);
+  --accent-soft: #e6f3d8; --success: #3f8a17; --success-soft: #e3f2d6; --warning: #b86e0c; --warning-soft: #fcefd6;
+  --sidebar: linear-gradient(180deg,#0d6cc0,#0a559b); --hero: linear-gradient(115deg,#084c8d 0%,#0b62b3 55%,#1a80d4 100%);
+  --viewer-bg: #dfe7f0;
+  --radius: 18px; --shadow: 0 8px 30px rgba(11,60,110,.08), 0 1px 2px rgba(11,60,110,.05);
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --font-display: Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-1: #0a1a2c; --bg-2: #0c1622; --bg-3: #10202a; --glass: rgba(22,38,58,.62); --glass-strong: rgba(26,44,66,.94); --glass-border: rgba(255,255,255,.07);
+    --surface-2: rgba(255,255,255,.05); --border: rgba(255,255,255,.08); --text: #e4edf7; --muted: #93a3b8; --primary: #4aa3f0; --primary-2: #69b4f5;
+    --primary-soft: rgba(74,163,240,.14); --accent-soft: rgba(140,198,63,.15); --success: #8cc63f; --success-soft: rgba(140,198,63,.15);
+    --warning: #f0a64a; --warning-soft: rgba(194,122,18,.2); --sidebar: linear-gradient(180deg,#0b4f90,#083a6a);
+    --hero: linear-gradient(115deg,#073a6c 0%,#0a559b 60%,#0f6cc0 100%); --viewer-bg: #0b1520; --shadow: 0 8px 32px rgba(0,0,0,.3); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg-1: #0a1a2c; --bg-2: #0c1622; --bg-3: #10202a; --glass: rgba(22,38,58,.62); --glass-strong: rgba(26,44,66,.94); --glass-border: rgba(255,255,255,.07);
+  --surface-2: rgba(255,255,255,.05); --border: rgba(255,255,255,.08); --text: #e4edf7; --muted: #93a3b8; --primary: #4aa3f0; --primary-2: #69b4f5;
+  --primary-soft: rgba(74,163,240,.14); --accent-soft: rgba(140,198,63,.15); --success: #8cc63f; --success-soft: rgba(140,198,63,.15);
+  --warning: #f0a64a; --warning-soft: rgba(194,122,18,.2); --sidebar: linear-gradient(180deg,#0b4f90,#083a6a);
+  --hero: linear-gradient(115deg,#073a6c 0%,#0a559b 60%,#0f6cc0 100%); --viewer-bg: #0b1520; --shadow: 0 8px 32px rgba(0,0,0,.3); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { font-family: var(--font); color: var(--text); font-size: 14px; display: flex;
+  background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 45%, var(--bg-3) 100%) fixed; }
+body::before, body::after { content: ""; position: fixed; border-radius: 50%; filter: blur(90px); z-index: -1; pointer-events: none; }
+body::before { width: 520px; height: 520px; background: rgba(22,119,204,.2); top: -140px; left: 20%; }
+body::after { width: 460px; height: 460px; background: rgba(140,198,63,.22); bottom: -160px; right: 5%; }
+svg { width: 18px; height: 18px; flex-shrink: 0; }
+button { font: inherit; }
+:focus-visible { outline: 3px solid var(--tel-green); outline-offset: 2px; }
+.muted { color: var(--muted); }
+.card { background: var(--glass); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--glass-border); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+/* sidebar em pílula */
+.sidebar { position: fixed; top: 16px; bottom: 16px; left: 16px; width: 68px; z-index: 30; background: var(--sidebar); border-radius: 26px;
+  padding: 18px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 12px 40px rgba(8,60,120,.35); }
+.brand-logo { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: #fff; color: var(--tel-blue); margin-bottom: 18px; }
+.brand-logo svg { width: 22px; height: 22px; }
+.nav { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.nav a, .side-btn { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; cursor: pointer;
+  color: rgba(225,238,252,.78); text-decoration: none; transition: .2s; background: transparent; }
+.nav a:hover, .side-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+.nav a.active { background: #fff; color: var(--tel-blue); box-shadow: 0 0 0 4px rgba(140,198,63,.55); }
+.nav a::after, .side-btn::after { content: attr(data-label); position: absolute; left: calc(100% + 14px); top: 50%; transform: translate(-4px,-50%);
+  background: var(--tel-blue-dark); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: .15s; }
+.nav a:hover::after, .side-btn:hover::after { opacity: 1; transform: translate(0,-50%); }
+.side-foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.side-btn { background: rgba(255,255,255,.08); }
+
+.main { flex: 1; margin-left: 100px; min-width: 0; padding: 16px 24px 32px 0; }
+.topbar { display: flex; align-items: center; gap: 14px; padding: 10px 4px 20px; flex-wrap: wrap; }
+.topbar h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+.topbar h1 em, .hero h2 em { font-family: var(--font-display); font-weight: 400; }
+.topbar h1 em { color: var(--primary); }
+.topbar p { margin: 2px 0 0; font-size: 13px; }
+.top-actions { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.menu-btn { display: none; }
+
+.btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid transparent; border-radius: 99px; padding: 9px 18px; font-weight: 600;
+  cursor: pointer; transition: .2s; white-space: nowrap; text-decoration: none; color: inherit; }
+.btn svg { width: 16px; height: 16px; }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 18px rgba(11,98,179,.28); }
+:root[data-theme="dark"] .btn-primary { color: #061a2e; }
+.btn-primary:hover { transform: translateY(-2px); background: var(--primary-2); }
+.btn-ghost { background: var(--glass-strong); color: var(--text); border-color: var(--glass-border); }
+.btn-ghost:hover { transform: translateY(-2px); }
+.btn-sm { padding: 6px 13px; font-size: 12.5px; }
+.btn:disabled { opacity: .45; cursor: default; transform: none; }
+.icon-btn { background: transparent; border: 0; color: var(--muted); cursor: pointer; padding: 8px; border-radius: 50%; display: inline-grid; place-items: center; }
+.icon-btn:hover { background: var(--primary-soft); color: var(--primary); }
+
+/* busca no topo */
+.search { position: relative; min-width: 260px; flex: 1; max-width: 460px; }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 16px; }
+.search input { width: 100%; font: inherit; color: var(--text); background: var(--glass-strong); border: 1px solid var(--border); border-radius: 99px;
+  padding: 10px 14px 10px 40px; outline: none; }
+.search input:focus { border-color: var(--primary-2); box-shadow: 0 0 0 4px var(--primary-soft); }
+
+/* hero */
+.hero { background: var(--hero); color: #fff; border-radius: 24px; padding: 24px 28px; margin-bottom: 18px; display: flex; align-items: center; gap: 22px;
+  position: relative; overflow: hidden; box-shadow: 0 14px 40px rgba(8,76,141,.25); flex-wrap: wrap; }
+.hero::after { content: ""; position: absolute; right: -60px; top: -80px; width: 280px; height: 280px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(140,198,63,.35), transparent 70%); }
+.hero-avatar { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: rgba(255,255,255,.14);
+  border: 3px solid rgba(255,255,255,.3); color: #c9ec9b; }
+.hero-avatar svg { width: 28px; height: 28px; }
+.hero h2 { margin: 0; font-size: 22px; font-weight: 600; text-wrap: balance; }
+.hero h2 em { color: #c9ec9b; }
+.hero p { margin: 4px 0 0; opacity: .8; font-size: 13px; }
+.hero-actions { margin-left: auto; display: flex; gap: 10px; z-index: 1; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
+  background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.18); }
+.chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--tel-green); }
+.btn-light { background: #fff; color: var(--tel-blue-dark); }
+
+/* KPIs */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+.kpi { padding: 18px 20px; }
+.kpi-top { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.kpi-icon { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }
+.kpi-icon svg { width: 15px; height: 15px; }
+.kpi-value { font-size: 28px; font-weight: 700; margin-top: 12px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi-foot { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.c-primary { background: var(--primary-soft); color: var(--primary); }
+.c-success { background: var(--success-soft); color: var(--success); }
+.c-warning { background: var(--warning-soft); color: var(--warning); }
+.c-accent { background: var(--accent-soft); color: var(--tel-green-dark); }
+
+.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 4px 12px; }
+.sec-head h3 { margin: 0; font-size: 15px; font-weight: 650; }
+.grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 18px; }
+
+/* cards de aula */
+.docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 18px; }
+.doc { display: flex; flex-direction: column; overflow: hidden; cursor: pointer; transition: transform .2s, box-shadow .2s; text-align: left; padding: 0; color: inherit; }
+.doc:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(11,60,110,.14); }
+.doc-cover { height: 170px; background: var(--surface-2); border-bottom: 1px solid var(--border); display: grid; place-items: center; overflow: hidden; position: relative; }
+.doc-cover img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.doc-tag { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; color: #fff; background: var(--tel-blue-dark); }
+.doc-tag.bonus { background: #b86e0c; } .doc-tag.mapas { background: var(--tel-green-dark); }
+.doc-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.doc-body h4 { margin: 0; font-size: 15px; line-height: 1.3; text-wrap: balance; }
+.doc-body p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.doc-meta { margin-top: auto; padding-top: 8px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+.bar { flex: 1; height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+.bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), var(--tel-green)); border-radius: 99px; }
+.ok-badge { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--success); }
+.ok-badge svg { width: 14px; height: 14px; }
+
+/* continuar / lista */
+.list-item { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--border); cursor: pointer; }
+.list-item:first-child { border-top: 0; }
+.list-item img { width: 54px; height: 40px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); }
+.list-item .grow { flex: 1; min-width: 0; }
+.list-item strong { display: block; font-size: 13.5px; }
+.list-item span { font-size: 12px; color: var(--muted); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px 20px 4px; }
+.card-head h3 { margin: 0; font-size: 15px; }
+.card-body { padding: 10px 20px 18px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { padding: 3px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 600; background: var(--primary-soft); color: var(--primary); }
+
+/* filtros */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.chips button { border: 1px solid var(--glass-border); background: var(--glass); backdrop-filter: blur(12px); color: var(--text); padding: 8px 14px;
+  border-radius: 99px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--shadow); }
+.chips button span { background: var(--surface-2); color: var(--muted); border-radius: 99px; padding: 1px 8px; font-size: 12px; }
+.chips button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+.chips button.on span { background: rgba(255,255,255,.22); color: #fff; }
+
+/* mapas */
+.maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.map { padding: 0; overflow: hidden; cursor: pointer; text-align: left; color: inherit; transition: transform .2s; }
+.map:hover { transform: translateY(-3px); }
+.map img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+.map div { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px; }
+.map strong { font-size: 12.5px; line-height: 1.35; }
+.map span { font-size: 11.5px; color: var(--muted); }
+
+/* busca */
+.results { display: flex; flex-direction: column; }
+.res { display: flex; gap: 14px; padding: 12px 20px; border-top: 1px solid var(--border); cursor: pointer; align-items: center; }
+.res:hover { background: var(--primary-soft); }
+.res img { width: 70px; height: 52px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--border); }
+.res strong { font-size: 13.5px; }
+.res p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.res mark { background: #fff0a8; color: #16263a; border-radius: 3px; padding: 0 2px; }
+.empty { padding: 40px; text-align: center; color: var(--muted); }
+
+/* leitor */
+.viewer { display: grid; grid-template-columns: 150px 1fr; gap: 16px; height: calc(100vh - 140px); min-height: 460px; }
+.rail { overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.rail button { border: 2px solid transparent; background: transparent; padding: 0; cursor: pointer; border-radius: 10px; text-align: center; color: var(--muted); font-size: 11px; font-weight: 600; }
+.rail button img { width: 100%; display: block; border-radius: 8px; border: 1px solid var(--border); background: #fff; margin-bottom: 4px; }
+.rail button.on { color: var(--primary); }
+.rail button.on img { outline: 3px solid var(--tel-green); outline-offset: 1px; }
+.rail button.visto:not(.on) img { opacity: .75; }
+.stage { display: flex; flex-direction: column; overflow: hidden; }
+.stage-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.stage-bar .title { font-weight: 650; font-size: 14px; min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-ind { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--muted); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.pg-ind input { width: 54px; text-align: center; font: inherit; color: var(--text); background: var(--glass-strong); border: 1px solid var(--border); border-radius: 10px; padding: 5px; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 99px; padding: 3px; border: 1px solid var(--border); }
+.seg button { border: 0; background: transparent; padding: 5px 11px; border-radius: 99px; font-weight: 600; font-size: 12px; color: var(--muted); cursor: pointer; }
+.seg button.on { background: var(--primary); color: #fff; }
+.canvas { flex: 1; overflow: auto; background: var(--viewer-bg); position: relative; cursor: grab; }
+.canvas.arrastando { cursor: grabbing; }
+.canvas .pagewrap { padding: 18px; min-height: 100%; display: flex; justify-content: center; align-items: flex-start; }
+.canvas img { display: block; box-shadow: 0 6px 28px rgba(0,0,0,.25); border-radius: 4px; background: #fff; max-width: none; user-select: none; -webkit-user-drag: none; }
+.canvas.fit img { max-width: 100%; height: auto; }
+.nav-float { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--glass-strong); color: var(--text); box-shadow: var(--shadow); display: grid; place-items: center; z-index: 2; }
+.nav-float.prev { left: 12px; } .nav-float.next { right: 12px; }
+.nav-float:disabled { opacity: .3; cursor: default; }
+.stage-foot { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+.stage-foot .grow { flex: 1; }
+.fs .sidebar, .fs .topbar { display: none; }
+.fs .main { margin-left: 0; padding: 10px; }
+.fs .viewer { height: calc(100vh - 20px); }
+
+.toasts { position: fixed; bottom: 22px; right: 22px; display: flex; flex-direction: column; gap: 10px; z-index: 60; }
+.toast { background: var(--tel-blue-dark); color: #fff; padding: 12px 20px; border-radius: 99px; font-weight: 500; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .sidebar { transform: translateX(-120%); transition: transform .25s; } .sidebar.open { transform: none; }
+  .main { margin-left: 0; padding: 12px; } .menu-btn { display: inline-grid; }
+  .kpis { grid-template-columns: 1fr 1fr; } .viewer { grid-template-columns: 1fr; height: calc(100vh - 120px); } .rail { display: none; }
+  .search { min-width: 0; max-width: none; width: 100%; order: 5; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="brand-logo" title="Treinamentos de Manutenção">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
+  </div>
+  <nav class="nav" aria-label="Seções">
+    <a href="#inicio" data-page="inicio" data-label="Início" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></a>
+    <a href="#aulas" data-page="aulas" data-label="Aulas e bônus" aria-label="Aulas e bônus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></a>
+    <a href="#mapas" data-page="mapas" data-label="Mapas de placas" aria-label="Mapas de placas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg></a>
+    <a href="#busca" data-page="busca" data-label="Buscar no conteúdo" aria-label="Buscar no conteúdo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></a>
+  </nav>
+  <div class="side-foot">
+    <button class="side-btn" id="themeBtn" data-label="Alternar tema" aria-label="Alternar tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+    <div><h1 id="pgTitle">Central de <em>treinamentos</em></h1><p id="pgSub" class="muted">Aulas, bônus de bancada e mapas de diagnóstico da equipe de manutenção</p></div>
+    <div class="top-actions">
+      <label class="search" for="topSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="topSearch" type="search" placeholder="Buscar placa, sintoma, sinal (ex.: LA-8241P, VCORE, mbr2gpt)..." autocomplete="off"></label>
+    </div>
+  </header>
+  <section id="content"><div class="empty">Carregando as aulas...</div></section>
+</main>
+<div class="toasts" id="toasts"></div>
+
+<script>
+(() => {
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const pad = (n) => String(n).padStart(3, "0");
+const pgImg = (slug, n) => `pg/${slug}-${pad(n)}.webp`;
+const thImg = (slug, n) => `th/${slug}-${pad(n)}.webp`;
+const I = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICON = {
+  book: I('<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>'),
+  pages: I('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>'),
+  chip: I('<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/>'),
+  check: I('<polyline points="20 6 9 17 4 12"/>'),
+  play: I('<polygon points="6 4 20 12 6 20 6 4"/>'),
+  back: I('<polyline points="15 18 9 12 15 6"/>'),
+  next: I('<polyline points="9 18 15 12 9 6"/>'),
+  full: I('<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>'),
+  cap: I('<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),
+};
+const toast = (msg) => { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("#toasts").appendChild(t); setTimeout(() => t.remove(), 3200); };
+
+// preferências e progresso ficam só neste navegador
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } },
+};
+let prog = LS.get("trein_prog", {});
+const pr = (slug) => (prog[slug] = prog[slug] || { vistas: [], ultima: 1, concluida: false });
+const salvarProg = () => LS.set("trein_prog", prog);
+const pct = (d) => { const p = prog[d.slug]; if (!p) return 0; if (p.concluida) return 100; return Math.round(100 * new Set(p.vistas).size / d.paginas); };
+
+let DATA = null, docs = [], bySlug = {};
+const TIPO = { aula: "Aula", bonus: "Bônus", mapas: "Mapas" };
+
+// ------------------------------------------------ tema
+const temaSalvo = LS.get("trein_tema", null);
+if (temaSalvo) document.documentElement.setAttribute("data-theme", temaSalvo);
+$("#themeBtn").onclick = () => {
+  const escuro = document.documentElement.getAttribute("data-theme") === "dark"
+    || (!document.documentElement.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+  const novo = escuro ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", novo); LS.set("trein_tema", novo);
+};
+$("#menuBtn").onclick = () => $("#sidebar").classList.toggle("open");
+
+// ------------------------------------------------ roteamento por #nome
+function rota() {
+  const h = (location.hash || "#inicio").slice(1);
+  const m = /^ler-([a-z0-9-]+?)-(\d+)$/.exec(h);
+  document.body.classList.remove("fs");
+  $("#sidebar").classList.remove("open");
+  if (m && bySlug[m[1]]) return leitor(m[1], Number(m[2]));
+  const pg = { inicio, aulas, mapas, busca }[h] || inicio;
+  $$(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === (pg === inicio ? "inicio" : h)));
+  pg();
+}
+const ir = (h) => { if (location.hash === "#" + h) rota(); else location.hash = h; };
+window.addEventListener("hashchange", rota);
+
+function titulo(h, sub) { $("#pgTitle").innerHTML = h; $("#pgSub").textContent = sub; }
+const saud = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; };
+
+function docCard(d) {
+  const p = pct(d), ok = prog[d.slug] && prog[d.slug].concluida;
+  return `<button class="card doc" data-open="${d.slug}" aria-label="Abrir ${esc(d.titulo)}">
+    <div class="doc-cover"><img src="${thImg(d.slug, 1)}" alt="" loading="lazy"><span class="doc-tag ${d.tipo}">${esc(d.num)}</span></div>
+    <div class="doc-body"><h4>${esc(d.titulo)}</h4><p>${esc(d.sub)}</p>
+      <div class="doc-meta">${ok ? `<span class="ok-badge">${ICON.check}Concluída</span>` : `<span>${d.paginas} páginas</span>`}
+        <div class="bar" title="${p}% lido"><span style="width:${p}%"></span></div><span>${p}%</span></div></div></button>`;
+}
+function ligarCards(el) { $$("[data-open]", el).forEach((b) => (b.onclick = () => { const s = b.dataset.open; ir(`ler-${s}-${(prog[s] && prog[s].ultima) || 1}`); })); }
+
+// ------------------------------------------------ Início
+function inicio() {
+  titulo("Central de <em>treinamentos</em>", "Aulas, bônus de bancada e mapas de diagnóstico da equipe de manutenção");
+  const totalPg = docs.reduce((s, d) => s + d.paginas, 0);
+  const concl = docs.filter((d) => prog[d.slug] && prog[d.slug].concluida).length;
+  const vistas = docs.reduce((s, d) => s + new Set((prog[d.slug] || { vistas: [] }).vistas).size, 0);
+  const ultimo = LS.get("trein_ultimo", null);
+  const ud = ultimo && bySlug[ultimo.slug];
+  const placas = DATA.mapas.filter((m) => m.marca !== "Capa" && m.marca !== "Complementar").length;
+  const compl = DATA.mapas.filter((m) => m.marca === "Complementar").length;
+  const emAndamento = docs.filter((d) => pct(d) > 0 && !(prog[d.slug] || {}).concluida);
+  $("#content").innerHTML = `
+    <div class="hero">
+      <div class="hero-avatar">${ICON.cap}</div>
+      <div><h2>${saud()}! <em>${docs.length} materiais</em> para estudar</h2>
+        <p>${totalPg} páginas · ${placas} placas mapeadas + ${compl} mapas complementares · aula de UEFI vs BIOS Legado</p></div>
+      <div class="hero-actions">
+        <span class="chip"><i></i>${concl} de ${docs.length} concluídos</span>
+        ${ud ? `<button class="btn btn-light" id="contBtn">${ICON.play}Continuar: ${esc(ud.titulo.length > 28 ? ud.titulo.slice(0, 27) + "…" : ud.titulo)} · pág. ${ultimo.p}</button>`
+             : `<button class="btn btn-light" id="contBtn">${ICON.play}Começar pela aula</button>`}
+      </div>
+    </div>
+    <div class="kpis">
+      ${kpi("c-primary", ICON.book, "Materiais", docs.length, "1 aula · 6 bônus · 1 pack de mapas")}
+      ${kpi("c-accent", ICON.pages, "Páginas", totalPg, `${vistas} já abertas por você`)}
+      ${kpi("c-success", ICON.chip, "Mapas de placas", DATA.mapas.length - 1, `${placas} modelos reais e ${compl} complementares`)}
+      ${kpi("c-warning", ICON.check, "Concluídos", `${concl}/${docs.length}`, "marque ao terminar cada material")}
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-head"><h3>Aula principal</h3><button class="btn btn-ghost btn-sm" data-go="aulas">Ver todas</button></div>
+        <div class="card-body">${aulaDestaque()}</div></div>
+      <div class="card"><div class="card-head"><h3>Em andamento</h3></div><div class="card-body">
+        ${emAndamento.length ? emAndamento.map((d) => `<div class="list-item" data-open="${d.slug}"><img src="${thImg(d.slug, prog[d.slug].ultima || 1)}" alt="">
+          <div class="grow"><strong>${esc(d.titulo)}</strong><span>${esc(d.num)} · parou na página ${prog[d.slug].ultima || 1} de ${d.paginas}</span></div>
+          <div class="bar" style="max-width:80px"><span style="width:${pct(d)}%"></span></div></div>`).join("")
+          : `<p class="muted" style="margin:6px 0 0">Nada em andamento. Abra uma aula ou um bônus e o progresso aparece aqui (fica salvo neste navegador).</p>`}
+      </div></div>
+    </div>
+    <div class="sec-head"><h3>Bônus de bancada</h3><button class="btn btn-ghost btn-sm" data-go="aulas">Abrir lista</button></div>
+    <div class="docs">${docs.filter((d) => d.tipo === "bonus").map(docCard).join("")}</div>
+    <div class="sec-head"><h3>Mapas de diagnóstico por placa</h3><button class="btn btn-ghost btn-sm" data-go="mapas">Ver os ${DATA.mapas.length - 1} mapas</button></div>
+    <div class="maps">${DATA.mapas.filter((m) => m.marca !== "Capa" && m.marca !== "Complementar").slice(0, 8).map(mapCard).join("")}</div>`;
+  $("#contBtn").onclick = () => ud ? ir(`ler-${ultimo.slug}-${ultimo.p}`) : ir("ler-aula-uefi-1");
+  $$("[data-go]").forEach((b) => (b.onclick = () => ir(b.dataset.go)));
+  ligarCards($("#content")); ligarMapas($("#content"));
+}
+const kpi = (cls, ic, rot, val, foot) => `<div class="card kpi"><div class="kpi-top"><span class="kpi-icon ${cls}">${ic}</span>${rot}</div>
+  <div class="kpi-value">${val}</div><div class="kpi-foot">${foot}</div></div>`;
+function aulaDestaque() {
+  const d = bySlug["aula-uefi"];
+  return `<div class="list-item" data-open="${d.slug}" style="border:0;align-items:flex-start">
+    <img src="${thImg(d.slug, 1)}" alt="" style="width:110px;height:150px">
+    <div class="grow" style="display:flex;flex-direction:column;gap:8px"><strong style="font-size:17px">${esc(d.titulo)}</strong>
+      <span style="font-size:13px">${esc(d.sub)}</span><div class="tags">${d.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+      <div class="doc-meta" style="padding:0"><span>${d.paginas} páginas</span><div class="bar"><span style="width:${pct(d)}%"></span></div><span>${pct(d)}%</span></div>
+    </div></div>`;
+}
+
+// ------------------------------------------------ Aulas
+let filtroTipo = "";
+function aulas() {
+  titulo("Aulas e <em>bônus</em>", "Material de apoio para estudo e consulta na bancada");
+  const cont = (t) => docs.filter((d) => !t || d.tipo === t).length;
+  $("#content").innerHTML = `
+    <div class="chips" id="tipos">${[["", "Todos"], ["aula", "Aulas"], ["bonus", "Bônus"], ["mapas", "Mapas"]].map(([t, n]) =>
+      `<button class="${filtroTipo === t ? "on" : ""}" data-t="${t}">${n}<span>${cont(t)}</span></button>`).join("")}</div>
+    <div class="docs" id="lista"></div>`;
+  const draw = () => { $("#lista").innerHTML = docs.filter((d) => !filtroTipo || d.tipo === filtroTipo).map(docCard).join(""); ligarCards($("#lista")); };
+  $$("#tipos button").forEach((b) => (b.onclick = () => { filtroTipo = b.dataset.t; $$("#tipos button").forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
+  draw();
+}
+
+// ------------------------------------------------ Mapas
+let filtroMarca = "", buscaMapa = "";
+const mapCard = (m) => `<button class="card map" data-map="${m.p}"><img src="${thImg("mapas", m.p)}" alt="" loading="lazy">
+  <div><strong>${esc(m.titulo)}</strong><span>${m.marca === "Complementar" ? "Mapa complementar" : esc(m.marca)} · página ${m.p}</span></div></button>`;
+function ligarMapas(el) { $$("[data-map]", el).forEach((b) => (b.onclick = () => ir(`ler-mapas-${b.dataset.map}`))); }
+function mapas() {
+  titulo("Mapas de <em>placas</em>", "Placa principal, pontos de teste, sintomas e fluxo de análise por modelo");
+  const marcas = ["Acer", "Asus", "Dell", "HP", "Lenovo", "Positivo", "Samsung", "Complementar"];
+  const lista = DATA.mapas.filter((m) => m.marca !== "Capa");
+  $("#content").innerHTML = `
+    <div class="chips" id="marcas"><button class="${!filtroMarca ? "on" : ""}" data-m="">Todos<span>${lista.length}</span></button>
+      ${marcas.map((mc) => `<button class="${filtroMarca === mc ? "on" : ""}" data-m="${mc}">${mc === "Complementar" ? "Complementares" : mc}<span>${lista.filter((m) => m.marca === mc).length}</span></button>`).join("")}</div>
+    <div class="card" style="padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <label class="search" for="mapBusca" style="max-width:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="mapBusca" type="search" placeholder="Filtrar por modelo ou código da placa (ex.: 5520, LA-8241P, NM-C121)" value="${esc(buscaMapa)}"></label>
+      <span class="muted" id="mapCont"></span>
+      <button class="btn btn-ghost btn-sm" id="capaBtn">Abrir capa do pack</button>
+    </div>
+    <div class="maps" id="mapGrid"></div>`;
+  const draw = () => {
+    const b = buscaMapa.toLowerCase().trim();
+    const fs = lista.filter((m) => (!filtroMarca || m.marca === filtroMarca) && (!b || m.titulo.toLowerCase().includes(b)));
+    $("#mapGrid").innerHTML = fs.map(mapCard).join("") || `<div class="empty card" style="grid-column:1/-1">Nenhum mapa encontrado para "${esc(buscaMapa)}".</div>`;
+    $("#mapCont").textContent = `${fs.length} mapa(s)`;
+    ligarMapas($("#mapGrid"));
+  };
+  $$("#marcas button").forEach((x) => (x.onclick = () => { filtroMarca = x.dataset.m; $$("#marcas button").forEach((y) => y.classList.toggle("on", y === x)); draw(); }));
+  $("#mapBusca").oninput = (e) => { buscaMapa = e.target.value; draw(); };
+  $("#capaBtn").onclick = () => ir("ler-mapas-1");
+  draw();
+}
+
+// ------------------------------------------------ Busca no conteúdo
+let termo = "";
+const semAcento = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function busca() {
+  titulo("Buscar no <em>conteúdo</em>", "Procura em todas as páginas das aulas, dos bônus e nos títulos dos mapas");
+  $("#topSearch").value = termo;
+  const t = semAcento(termo.trim());
+  let res = [];
+  if (t.length >= 2) docs.forEach((d) => d.texto.forEach((txt, i) => {
+    const s = semAcento(txt), k = s.indexOf(t);
+    if (k >= 0) {
+      const ini = Math.max(0, k - 70), fim = Math.min(txt.length, k + t.length + 110);
+      res.push({ d, p: i + 1, trecho: (ini ? "…" : "") + esc(txt.slice(ini, k)) + "<mark>" + esc(txt.slice(k, k + t.length)) + "</mark>" + esc(txt.slice(k + t.length, fim)) + (fim < txt.length ? "…" : "") });
+    }
+  }));
+  $("#content").innerHTML = `<div class="card"><div class="card-head"><h3>${t.length < 2 ? "Digite pelo menos 2 letras na busca acima" : `${res.length} resultado(s) para "${esc(termo)}"`}</h3></div>
+    <div class="results" style="margin-top:8px">${res.slice(0, 200).map((r) => `<div class="res" data-go="ler-${r.d.slug}-${r.p}">
+      <img src="${thImg(r.d.slug, r.p)}" alt=""><div><strong>${esc(r.d.num)} · ${esc(r.d.titulo)} · página ${r.p}</strong><p>${r.trecho}</p></div></div>`).join("")
+      || (t.length >= 2 ? `<div class="empty">Nada encontrado. Tente outro termo, como o código da placa (LA-8241P), o sinal (VCORE, ALW) ou o sintoma ("não liga").</div>` : "")}</div></div>`;
+  $$("[data-go]").forEach((x) => (x.onclick = () => ir(x.dataset.go)));
+}
+let tBusca;
+$("#topSearch").oninput = (e) => { clearTimeout(tBusca); tBusca = setTimeout(() => { termo = e.target.value; if (location.hash === "#busca") busca(); else ir("busca"); }, 300); };
+
+// ------------------------------------------------ Leitor de páginas
+let zoom = LS.get("trein_zoom", "fit");
+function leitor(slug, n) {
+  const d = bySlug[slug];
+  n = Math.min(Math.max(1, n || 1), d.paginas);
+  $$(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === (d.tipo === "mapas" ? "mapas" : "aulas")));
+  const titPag = d.tipo === "mapas" ? (DATA.mapas[n - 1] || {}).titulo : "";
+  titulo(`${esc(d.num)} · <em>${esc(d.titulo)}</em>`, d.sub);
+  const p = pr(slug);
+  if (!p.vistas.includes(n)) p.vistas.push(n);
+  p.ultima = n; salvarProg();
+  LS.set("trein_ultimo", { slug, p: n });
+  if (!$("#viewer") || $("#viewer").dataset.slug !== slug) {
+    $("#content").innerHTML = `
+      <div class="viewer" id="viewer" data-slug="${slug}">
+        <div class="card rail" id="rail">${Array.from({ length: d.paginas }, (_, i) => `<button data-p="${i + 1}" title="${esc(d.tipo === "mapas" ? (DATA.mapas[i] || {}).titulo : "Página " + (i + 1))}">
+          <img src="${thImg(slug, i + 1)}" alt="" loading="lazy">${i + 1}</button>`).join("")}</div>
+        <div class="card stage">
+          <div class="stage-bar">
+            <button class="btn btn-ghost btn-sm" id="voltar">${ICON.back}${d.tipo === "mapas" ? "Mapas" : "Aulas"}</button>
+            <span class="title" id="stTitle"></span>
+            <span class="pg-ind"><label for="pgNum">Página</label><input id="pgNum" type="number" min="1" max="${d.paginas}"> de ${d.paginas}</span>
+            <span class="seg" id="zoomSeg">${[["fit", "Ajustar"], ["100", "100%"], ["150", "150%"], ["200", "200%"]].map(([z, r]) => `<button data-z="${z}">${r}</button>`).join("")}</span>
+            <button class="icon-btn" id="fsBtn" title="Tela cheia" aria-label="Tela cheia">${ICON.full}</button>
+          </div>
+          <div class="canvas" id="canvas"><button class="nav-float prev" id="prevBtn" aria-label="Página anterior">${ICON.back}</button>
+            <div class="pagewrap"><img id="pgImg" alt=""></div>
+            <button class="nav-float next" id="nextBtn" aria-label="Próxima página">${ICON.next}</button></div>
+          <div class="stage-foot"><span class="grow" id="stFoot"></span>
+            <button class="btn btn-ghost btn-sm" id="conclBtn"></button></div>
+        </div>
+      </div>`;
+    $("#voltar").onclick = () => ir(d.tipo === "mapas" ? "mapas" : "aulas");
+    $$("#rail button").forEach((b) => (b.onclick = () => ir(`ler-${slug}-${b.dataset.p}`)));
+    $("#pgNum").onchange = (e) => ir(`ler-${slug}-${Math.min(d.paginas, Math.max(1, Number(e.target.value) || 1))}`);
+    $$("#zoomSeg button").forEach((b) => (b.onclick = () => { zoom = b.dataset.z; LS.set("trein_zoom", zoom); aplicarZoom(); }));
+    $("#fsBtn").onclick = async () => {
+      document.body.classList.toggle("fs");
+      try { if (document.body.classList.contains("fs") && !document.fullscreenElement) await document.documentElement.requestFullscreen(); else if (document.fullscreenElement) await document.exitFullscreen(); } catch { /* o modo de foco já esconde menus */ }
+    };
+    arrastar($("#canvas"));
+  }
+  const img = $("#pgImg");
+  img.src = pgImg(slug, n); img.alt = `${d.titulo}, página ${n}`;
+  img.width = d.w; img.height = d.h;
+  $("#canvas").scrollTo(0, 0);
+  $("#pgNum").value = n;
+  $("#stTitle").textContent = titPag || `${d.titulo} — página ${n}`;
+  $("#prevBtn").disabled = n <= 1; $("#nextBtn").disabled = n >= d.paginas;
+  $("#prevBtn").onclick = () => n > 1 && ir(`ler-${slug}-${n - 1}`);
+  $("#nextBtn").onclick = () => n < d.paginas && ir(`ler-${slug}-${n + 1}`);
+  const vis = new Set(p.vistas);
+  $$("#rail button").forEach((b) => { const k = Number(b.dataset.p); b.classList.toggle("on", k === n); b.classList.toggle("visto", vis.has(k)); });
+  const atual = $(`#rail button[data-p="${n}"]`); if (atual) atual.scrollIntoView({ block: "nearest" });
+  $("#stFoot").textContent = `${vis.size} de ${d.paginas} páginas abertas · use as setas ← → do teclado para trocar de página`;
+  const cb = $("#conclBtn");
+  cb.innerHTML = p.concluida ? `${ICON.check}Concluída (desmarcar)` : `${ICON.check}Marcar como concluída`;
+  cb.onclick = () => { p.concluida = !p.concluida; salvarProg(); leitor(slug, n); toast(p.concluida ? "Material marcado como concluído." : "Marcação removida."); };
+  aplicarZoom();
+  if (n < d.paginas) { const pre = new Image(); pre.src = pgImg(slug, n + 1); }
+}
+function aplicarZoom() {
+  const c = $("#canvas"), img = $("#pgImg"); if (!c || !img) return;
+  c.classList.toggle("fit", zoom === "fit");
+  const w = Number(img.getAttribute("width")) || 1200;
+  img.style.width = zoom === "fit" ? "" : Math.round(w * Number(zoom) / 100 * (w > 1300 ? .7 : 1)) + "px";
+  $$("#zoomSeg button").forEach((b) => b.classList.toggle("on", b.dataset.z === zoom));
+}
+function arrastar(c) {
+  let x0, y0, sl, st, ativo = false;
+  c.addEventListener("pointerdown", (e) => { if (e.target.closest("button") || zoom === "fit") return; ativo = true; c.classList.add("arrastando"); x0 = e.clientX; y0 = e.clientY; sl = c.scrollLeft; st = c.scrollTop; c.setPointerCapture(e.pointerId); });
+  c.addEventListener("pointermove", (e) => { if (!ativo) return; c.scrollLeft = sl - (e.clientX - x0); c.scrollTop = st - (e.clientY - y0); });
+  const fim = () => { ativo = false; c.classList.remove("arrastando"); };
+  c.addEventListener("pointerup", fim); c.addEventListener("pointercancel", fim);
+}
+document.addEventListener("keydown", (e) => {
+  if (!$("#viewer") || e.target.matches("input, textarea")) return;
+  if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); $("#nextBtn").click(); }
+  if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); $("#prevBtn").click(); }
+  if (e.key === "Escape" && document.body.classList.contains("fs")) $("#fsBtn").click();
+});
+
+// ------------------------------------------------ início
+fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => {
+  DATA = j;
+  const ordem = ["aula-uefi", "bonus-01", "bonus-02", "bonus-03", "bonus-04", "bonus-05", "bonus-06", "mapas"];
+  docs = ordem.map((s) => j.docs.find((d) => d.slug === s)).filter(Boolean);
+  docs.forEach((d) => (bySlug[d.slug] = d));
+  rota();
+}).catch(() => { $("#content").innerHTML = '<div class="card empty">Não foi possível carregar a lista de aulas. Recarregue a página.</div>'; });
+})();
+</script>
+</body>
+</html>
