@@ -5,14 +5,28 @@
       "descricao": "Diferença entre volt, watt e ampère. Vídeo do canal Manual do Mundo.",
       "url": "https://www.youtube.com/watch?v=JtttnL28m3Q",
       "data": "2026-11-27",
-      "tags": ["Eletrônica básica", "Bancada"]
+      "tags": [
+        "Eletrônica básica",
+        "Bancada"
+      ]
     },
     {
       "titulo": "How a multimeter works (#ManualMaker Lição 2, Vídeo 2)",
       "descricao": "Como funciona um multímetro. Vídeo do canal Manual do Mundo.",
       "url": "https://www.youtube.com/watch?v=1WIWrmc-rBk",
       "data": "2026-11-27",
-      "tags": ["Multímetro", "Bancada"]
+      "tags": [
+        "Multímetro",
+        "Bancada"
+      ]
+    },
+    {
+      "titulo": "Vídeo-aula 3",
+      "url": "https://www.youtube.com/watch?v=0t4LexYgjbI",
+      "data": "2026-11-27",
+      "tags": [
+        "Bancada"
+      ]
     }
   ]
 }
