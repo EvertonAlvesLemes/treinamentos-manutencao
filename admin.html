@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Administração · Vídeo-aulas</title>
+<style>
+:root { --blue: #0b62b3; --blue-dark: #084c8d; --green: #5e9a1f; --bg: #eef3f9; --card: #fff; --text: #16263a; --muted: #5d6d82; --border: #d6e0ec; --danger: #b3261e; --ok: #2e7d32; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: var(--text); background: var(--bg); }
+header { background: linear-gradient(115deg, #084c8d, #1a80d4); color: #fff; padding: 18px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { margin: 0; font-size: 20px; }
+header a { color: #fff; opacity: .85; font-size: 13px; margin-left: auto; }
+main { max-width: 920px; margin: 0 auto; padding: 20px 16px 60px; display: grid; gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: 0 4px 18px rgba(11,60,110,.06); }
+h2 { margin: 0 0 10px; font-size: 16px; }
+label { display: block; font-weight: 600; margin: 12px 0 4px; }
+label small { font-weight: 400; color: var(--muted); }
+input[type=text], input[type=password], input[type=url], textarea { width: 100%; font: inherit; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); }
+input:focus, textarea:focus { outline: 3px solid rgba(11,98,179,.25); border-color: var(--blue); }
+textarea { min-height: 80px; resize: vertical; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 99px; padding: 9px 18px; cursor: pointer; background: var(--blue); color: #fff; }
+button:hover:not(:disabled) { background: var(--blue-dark); }
+button:disabled { opacity: .5; cursor: default; }
+button.sec { background: #e6edf6; color: var(--text); }
+button.sec:hover:not(:disabled) { background: #d9e4f1; }
+button.danger { background: #fdecea; color: var(--danger); }
+button.sm { padding: 5px 12px; font-size: 12.5px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+.hint { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+.msg { padding: 10px 14px; border-radius: 10px; margin-top: 12px; font-weight: 600; }
+.msg.ok { background: #e3f2d6; color: var(--ok); } .msg.err { background: #fdecea; color: var(--danger); } .msg.info { background: #e6f0fb; color: var(--blue-dark); }
+.item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.item:first-child { border-top: 0; }
+.thumb { width: 96px; height: 54px; border-radius: 8px; background: linear-gradient(115deg, #084c8d, #1a80d4); object-fit: cover; flex-shrink: 0; }
+.item .info { flex: 1; min-width: 200px; }
+.item .info strong { display: block; }
+.item .info span { color: var(--muted); font-size: 12.5px; word-break: break-all; }
+.item .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.hidden { display: none !important; }
+details { margin-top: 10px; } summary { cursor: pointer; font-weight: 600; color: var(--blue); }
+ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1px 6px; border-radius: 6px; }
+.who { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header><h1>Administração · Vídeo-aulas</h1><a href="./">← Voltar ao site</a></header>
+<main>
+
+  <section class="card" id="login">
+    <h2>1. Entrar</h2>
+    <p class="hint">Esta página altera o seu repositório no GitHub. Para isso ela precisa de uma <b>chave de acesso pessoal</b> (token). A chave fica guardada só neste navegador e nunca é publicada.</p>
+    <label for="token">Chave de acesso do GitHub</label>
+    <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
+    <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="lembrar" checked> Lembrar neste navegador</label>
+    <div class="actions"><button id="entrar">Entrar</button></div>
+    <div id="loginMsg"></div>
+    <details><summary>Como criar a chave (1 minuto, só na primeira vez)</summary>
+      <ol>
+        <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> e entre na sua conta.</li>
+        <li><b>Token name:</b> <code>site-treinamentos</code>. <b>Expiration:</b> 90 dias (ou mais).</li>
+        <li><b>Repository access:</b> escolha <i>Only select repositories</i> e marque <code>treinamentos-manutencao</code>.</li>
+        <li>Em <b>Permissions → Repository permissions</b>, ache <b>Contents</b> e mude para <b>Read and write</b>.</li>
+        <li>Clique em <b>Generate token</b>, copie o texto <code>github_pat_...</code> e cole acima.</li>
+      </ol>
+      <p class="hint">Essa chave só consegue mexer nesse repositório. Se perder ou suspeitar de vazamento, apague a chave nessa mesma tela do GitHub e crie outra.</p>
+    </details>
+  </section>
+
+  <div id="painel" class="hidden" style="display:grid;gap:16px">
+    <section class="card">
+      <div class="who"><span id="quem" class="hint" style="margin:0"></span><button class="sec sm" id="sair" style="margin-left:auto">Sair</button></div>
+    </section>
+
+    <section class="card" id="formCard">
+      <h2 id="formTitulo">2. Adicionar vídeo</h2>
+      <label for="url">Link do vídeo <small>(YouTube, Vimeo ou Google Drive)</small></label>
+      <input id="url" type="url" placeholder="https://www.youtube.com/watch?v=...">
+      <div class="actions" style="margin-top:8px"><button class="sec sm" id="buscarTitulo" type="button">Buscar título automaticamente</button><span class="hint" id="detect"></span></div>
+
+      <label for="arquivo">ou envie um arquivo de vídeo <small>(.mp4, .webm — até 50 MB; para vídeos maiores use o YouTube)</small></label>
+      <input id="arquivo" type="file" accept="video/mp4,video/webm,video/x-m4v,.mp4,.webm,.m4v">
+
+      <label for="titulo">Título *</label>
+      <input id="titulo" type="text" placeholder="Ex.: UEFI na prática: como identificar o modo de boot">
+
+      <label for="descricao">Descrição</label>
+      <textarea id="descricao" placeholder="Resumo do que a aula ensina"></textarea>
+
+      <div class="row">
+        <div><label for="tags">Tags <small>(separe por vírgula)</small></label><input id="tags" type="text" placeholder="UEFI, Aula, Bancada"></div>
+        <div><label for="duracao">Duração <small>(opcional)</small></label><input id="duracao" type="text" placeholder="12:30"></div>
+      </div>
+
+      <label for="capitulos">Capítulos <small>(opcional — um por linha: tempo e nome)</small></label>
+      <textarea id="capitulos" placeholder="00:00 Introdução&#10;01:30 Identificando o modo&#10;08:45 Erros comuns"></textarea>
+
+      <label for="capa">Imagem de capa <small>(opcional — o YouTube já tem capa automática)</small></label>
+      <input id="capa" type="file" accept="image/jpeg,image/png,image/webp">
+
+      <div class="actions"><button id="salvar">Publicar vídeo</button><button class="sec hidden" id="cancelar">Cancelar edição</button></div>
+      <div id="formMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Vídeos publicados <span class="hint" id="contagem"></span></h2>
+      <div id="lista"></div>
+      <p class="hint">A ordem aqui é a ordem no site. Depois de salvar, o site atualiza em 1 a 2 minutos.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+"use strict";
+// ---- configuração do repositório
+const OWNER = "EvertonAlvesLemes", REPO = "treinamentos-manutencao", BRANCH = "main", ARQ = "videos.json";
+const MAX_MB = 50;
+const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const LS = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: (k) => { try { localStorage.removeItem(k); } catch {} } };
+
+let token = "", lista = [], sha = null, editando = -1, ocupado = false;
+
+const msg = (el, tipo, texto) => { el.innerHTML = texto ? `<div class="msg ${tipo}">${esc(texto)}</div>` : ""; };
+const slug = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "video";
+
+// ---- GitHub API
+async function gh(path, opt = {}) {
+  const r = await fetch(API + path + (opt.method ? "" : `?ref=${BRANCH}&t=${Date.now()}`), {
+    ...opt, cache: "no-store",
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(opt.headers || {}) },
+  });
+  let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok) { const e = new Error((j && j.message) || r.statusText); e.status = r.status; throw e; }
+  return j;
+}
+const paraB64 = (texto) => { const b = new TextEncoder().encode(texto); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+const deB64 = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
+const arquivoB64 = (f) => new Promise((ok, err) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = () => err(new Error("Não consegui ler o arquivo.")); r.readAsDataURL(f); });
+const erroAmigavel = (e) => e.status === 401 ? "Chave inválida ou expirada. Saia e entre de novo com uma chave nova."
+  : e.status === 403 || e.status === 404 ? "A chave não tem permissão neste repositório. Confira se ela tem acesso a treinamentos-manutencao com Contents: Read and write."
+  : e.status === 409 || e.status === 422 ? "O arquivo mudou no GitHub enquanto você editava. Recarregue esta página e tente de novo."
+  : e.message === "Failed to fetch" ? "Sem conexão com o GitHub. Verifique a internet." : e.message;
+
+async function carregar() {
+  try { const d = await gh(ARQ); sha = d.sha; const j = JSON.parse(deB64(d.content)); lista = Array.isArray(j.videos) ? j.videos : []; }
+  catch (e) { if (e.status === 404) { sha = null; lista = []; } else throw e; }
+  desenhar();
+}
+async function gravarLista(mensagem) {
+  const corpo = { message: mensagem, content: paraB64(JSON.stringify({ videos: lista }, null, 2) + "\n"), branch: BRANCH };
+  if (sha) corpo.sha = sha;
+  const r = await gh(ARQ, { method: "PUT", body: JSON.stringify(corpo) });
+  sha = r.content.sha;
+}
+async function enviarArquivo(pasta, file, nomeBase) {
+  const ext = (/\.([a-z0-9]+)$/i.exec(file.name) || [, "bin"])[1].toLowerCase();
+  let caminho = `${pasta}/${nomeBase}.${ext}`;
+  try { await gh(caminho); caminho = `${pasta}/${nomeBase}-${Date.now()}.${ext}`; } catch (e) { if (e.status !== 404) throw e; }
+  await gh(caminho, { method: "PUT", body: JSON.stringify({ message: `Envia ${caminho}`, content: await arquivoB64(file), branch: BRANCH }) });
+  return caminho;
+}
+
+// ---- reconhecimento do link
+function tipoLink(u) {
+  u = String(u || "").trim();
+  if (/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/.test(u)) return "YouTube";
+  if (/vimeo\.com\/(?:video\/)?\d+/.test(u)) return "Vimeo";
+  if (/drive\.google\.com\/(?:file\/d\/|open\?id=)[\w-]+/.test(u)) return "Google Drive";
+  if (/^(https:\/\/|videos\/)[^\s"'<>]+\.(mp4|webm|m4v)(\?[^\s"'<>]*)?$/i.test(u)) return "arquivo de vídeo";
+  return "";
+}
+const ytId = (u) => { const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u || ""); return m ? m[1] : ""; };
+$("#url").addEventListener("input", () => { const t = tipoLink($("#url").value); $("#detect").textContent = $("#url").value.trim() ? (t ? `✔ Reconhecido: ${t}` : "✖ Link não reconhecido") : ""; });
+$("#buscarTitulo").onclick = async () => {
+  const u = $("#url").value.trim(); if (!u) return msg($("#formMsg"), "err", "Cole primeiro o link do vídeo.");
+  msg($("#formMsg"), "info", "Buscando título...");
+  try {
+    const r = await fetch("https://noembed.com/embed?url=" + encodeURIComponent(u)); const j = await r.json();
+    if (!j.title) throw new Error("sem título");
+    $("#titulo").value = j.title; msg($("#formMsg"), "ok", "Título preenchido. Você pode editar como quiser.");
+  } catch { msg($("#formMsg"), "err", "Não consegui buscar o título deste link. Digite manualmente."); }
+};
+
+// ---- formulário
+const limparForm = () => { ["url", "titulo", "descricao", "tags", "duracao", "capitulos"].forEach((i) => ($("#" + i).value = "")); $("#arquivo").value = ""; $("#capa").value = ""; $("#detect").textContent = ""; editando = -1; $("#formTitulo").textContent = "2. Adicionar vídeo"; $("#salvar").textContent = "Publicar vídeo"; $("#cancelar").classList.add("hidden"); };
+const lerCapitulos = (txt) => txt.split("\n").map((l) => /^\s*(\d{1,2}:\d{2}(?::\d{2})?)\s*[-–—:]?\s*(.+?)\s*$/.exec(l)).filter(Boolean).map((m) => ({ t: m[1], titulo: m[2] }));
+const ocupar = (v) => { ocupado = v; ["salvar", "cancelar", "buscarTitulo"].forEach((i) => ($("#" + i).disabled = v)); document.querySelectorAll("#lista button").forEach((b) => (b.disabled = v)); };
+
+$("#salvar").onclick = async () => {
+  if (ocupado) return;
+  const f = $("#arquivo").files[0], capa = $("#capa").files[0];
+  let url = $("#url").value.trim();
+  const titulo = $("#titulo").value.trim();
+  if (!titulo) return msg($("#formMsg"), "err", "Preencha o título.");
+  if (!f && !url) return msg($("#formMsg"), "err", "Cole o link do vídeo ou escolha um arquivo.");
+  if (!f && !tipoLink(url)) return msg($("#formMsg"), "err", "Link não reconhecido. Use um link do YouTube, Vimeo ou Google Drive.");
+  if (f && f.size > MAX_MB * 1048576) return msg($("#formMsg"), "err", `Arquivo com ${(f.size / 1048576).toFixed(0)} MB. O limite aqui é ${MAX_MB} MB. Suba no YouTube (Não listado) e cole o link.`);
+  if (capa && capa.size > 5 * 1048576) return msg($("#formMsg"), "err", "A imagem de capa deve ter até 5 MB.");
+  ocupar(true);
+  try {
+    const anterior = editando >= 0 ? lista[editando] : null;
+    if (f) { msg($("#formMsg"), "info", "Enviando o vídeo para o GitHub... isso pode levar alguns minutos, não feche a página."); url = await enviarArquivo("videos", f, slug(titulo)); }
+    let thumb = (anterior && anterior.thumb) || "";
+    if (capa) { msg($("#formMsg"), "info", "Enviando a imagem de capa..."); thumb = await enviarArquivo("videos", capa, slug(titulo) + "-capa"); }
+    const v = { ...(anterior || {}), titulo, url };
+    const dados = { descricao: $("#descricao").value.trim(), duracao: $("#duracao").value.trim(), thumb, tags: $("#tags").value.split(",").map((t) => t.trim()).filter(Boolean), capitulos: lerCapitulos($("#capitulos").value) };
+    Object.entries(dados).forEach(([k, val]) => { if (Array.isArray(val) ? val.length : val) v[k] = val; else delete v[k]; });
+    if (!v.data) v.data = new Date().toISOString().slice(0, 10);
+    msg($("#formMsg"), "info", "Salvando a lista de vídeos...");
+    const copia = lista.slice(); if (editando >= 0) lista[editando] = v; else lista.push(v);
+    try { await gravarLista(editando >= 0 ? `Edita vídeo: ${titulo}` : `Adiciona vídeo: ${titulo}`); } catch (e) { lista = copia; throw e; }
+    msg($("#formMsg"), "ok", editando >= 0 ? "Vídeo atualizado! O site mostra a mudança em 1 a 2 minutos." : "Vídeo publicado! Ele aparece no site em 1 a 2 minutos.");
+    limparForm(); desenhar();
+  } catch (e) { msg($("#formMsg"), "err", erroAmigavel(e)); }
+  ocupar(false);
+};
+$("#cancelar").onclick = () => { limparForm(); msg($("#formMsg"), "", ""); };
+
+// ---- lista
+function desenhar() {
+  $("#contagem").textContent = lista.length ? `(${lista.length})` : "";
+  $("#lista").innerHTML = lista.length ? lista.map((v, i) => {
+    const id = ytId(v.url), img = v.thumb || (id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : "");
+    return `<div class="item"><img class="thumb" ${img ? `src="${esc(img)}"` : ""} alt="">
+      <div class="info"><strong>${esc(v.titulo)}</strong><span>${esc(v.url)}</span></div>
+      <div class="btns"><button class="sec sm" data-a="sobe" data-i="${i}" ${i === 0 ? "disabled" : ""} title="Subir">↑</button>
+        <button class="sec sm" data-a="desce" data-i="${i}" ${i === lista.length - 1 ? "disabled" : ""} title="Descer">↓</button>
+        <button class="sec sm" data-a="edita" data-i="${i}">Editar</button><button class="danger sm" data-a="apaga" data-i="${i}">Excluir</button></div></div>`;
+  }).join("") : `<p class="hint">Nenhum vídeo publicado ainda.</p>`;
+  document.querySelectorAll("#lista button").forEach((b) => (b.onclick = () => acao(b.dataset.a, Number(b.dataset.i))));
+}
+async function acao(a, i) {
+  if (ocupado) return; const v = lista[i];
+  if (a === "edita") {
+    editando = i; $("#url").value = v.url || ""; $("#titulo").value = v.titulo || ""; $("#descricao").value = v.descricao || ""; $("#tags").value = (v.tags || []).join(", ");
+    $("#duracao").value = v.duracao || ""; $("#capitulos").value = (v.capitulos || []).map((c) => `${c.t} ${c.titulo}`).join("\n"); $("#arquivo").value = ""; $("#capa").value = "";
+    $("#url").dispatchEvent(new Event("input")); $("#formTitulo").textContent = "Editar vídeo"; $("#salvar").textContent = "Salvar alterações"; $("#cancelar").classList.remove("hidden");
+    msg($("#formMsg"), "info", "Editando: altere os campos e clique em Salvar alterações."); $("#formCard").scrollIntoView({ behavior: "smooth" }); return;
+  }
+  const copia = lista.slice();
+  if (a === "apaga") { if (!confirm(`Excluir "${v.titulo}" do site?\n(Se for um arquivo enviado, ele continua guardado no GitHub.)`)) return; lista.splice(i, 1); }
+  else { const j = a === "sobe" ? i - 1 : i + 1; if (j < 0 || j >= lista.length) return; [lista[i], lista[j]] = [lista[j], lista[i]]; }
+  ocupar(true); desenhar(); ocupar(true);
+  try { await gravarLista(a === "apaga" ? `Remove vídeo: ${v.titulo}` : `Reordena vídeos`); msg($("#formMsg"), "ok", "Alteração salva! O site atualiza em 1 a 2 minutos."); if (a === "apaga" && editando >= 0) limparForm(); }
+  catch (e) { lista = copia; desenhar(); msg($("#formMsg"), "err", erroAmigavel(e)); }
+  ocupar(false);
+}
+
+// ---- login
+async function entrar(t, silencioso) {
+  token = t.trim(); if (!token) return msg($("#loginMsg"), "err", "Cole a chave de acesso.");
+  msg($("#loginMsg"), "info", "Verificando...");
+  try {
+    const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}`, { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" } });
+    if (r.status === 401) throw Object.assign(new Error("x"), { status: 401 });
+    const j = await r.json();
+    if (!r.ok || !j.permissions || !j.permissions.push) throw Object.assign(new Error("x"), { status: 403 });
+    if ($("#lembrar").checked) LS.set("trein_admin_token", token); else LS.del("trein_admin_token");
+    await carregar();
+    $("#login").classList.add("hidden"); $("#painel").classList.remove("hidden"); $("#quem").textContent = `Conectado ao repositório ${OWNER}/${REPO}`; msg($("#loginMsg"), "", "");
+  } catch (e) { token = ""; if (!silencioso) msg($("#loginMsg"), "err", erroAmigavel(e)); else LS.del("trein_admin_token"); }
+}
+$("#entrar").onclick = () => entrar($("#token").value);
+$("#token").addEventListener("keydown", (e) => e.key === "Enter" && entrar($("#token").value));
+$("#sair").onclick = () => { LS.del("trein_admin_token"); token = ""; $("#token").value = ""; $("#painel").classList.add("hidden"); $("#login").classList.remove("hidden"); limparForm(); };
+const salvo = LS.get("trein_admin_token"); if (salvo) entrar(salvo, true);
+})();
+</script>
+</body>
+</html>
