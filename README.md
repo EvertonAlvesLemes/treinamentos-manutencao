@@ -11,12 +11,14 @@ Site da equipe de manutenção com a aula de UEFI vs BIOS Legado, os 6 bônus de
 - `index.html`: o site (layout no estilo EstoquePro).
 - `data.json`: lista dos materiais, texto de cada página (para a busca) e títulos dos mapas.
 - `admin.html`: página de administração dos vídeos (precisa da chave do GitHub).
+- `materiais.json`: lista dos PDFs e arquivos de apoio (página Materiais).
+- `materiais/`: arquivos enviados pela página de administração.
 - `videos.json`: lista das vídeo-aulas (veja abaixo).
 - `pg/`: páginas em imagem (WebP). `th/`: miniaturas.
 - O progresso de leitura fica salvo no navegador de cada pessoa.
 
 ## Como adicionar vídeo-aulas
-**Jeito fácil:** abra `/admin.html` no site (ex.: `https://evertonalveslemes.github.io/treinamentos-manutencao/admin.html`), entre com a chave do GitHub e use o formulário. Dá para colar links, enviar arquivos, editar, reordenar e excluir vídeos.
+**Jeito fácil:** abra `/admin.html` no site (ex.: `https://evertonalveslemes.github.io/treinamentos-manutencao/admin.html`), entre com a chave do GitHub e use o formulário. Dá para colar links de vídeo, enviar arquivos, anexar PDFs e planilhas a cada aula, publicar materiais avulsos (aba Materiais), editar, reordenar e excluir.
 
 **Jeito manual:** Edite o arquivo `videos.json` (pode ser direto no site do GitHub, pelo lápis ✏️) e acrescente um bloco para cada vídeo:
 

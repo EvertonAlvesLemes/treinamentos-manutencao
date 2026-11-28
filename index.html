@@ -213,6 +213,21 @@ button { font: inherit; }
 .side-vid:first-child { border-top: 0; }
 @media (max-width: 1100px) { .player { grid-template-columns: 1fr; } }
 
+/* materiais */
+.mats { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.mat { display: flex; gap: 14px; align-items: center; padding: 14px 16px; text-decoration: none; color: inherit; transition: transform .2s, box-shadow .2s; }
+.mat:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(11,60,110,.14); }
+.mat-ico { width: 48px; height: 56px; border-radius: 10px; background: var(--hero); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex-shrink: 0; letter-spacing: .02em; }
+.mat .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.mat strong { font-size: 14px; line-height: 1.3; }
+.mat p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.mat .meta { font-size: 12px; color: var(--muted); }
+.mat-dl { color: var(--primary); flex-shrink: 0; }
+a.res { text-decoration: none; color: inherit; }
+.anexo-link { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 10px; text-decoration: none; color: var(--text); font-size: 13px; }
+.anexo-link:hover { background: var(--primary-soft); }
+.anexo-link .mat-ico { width: 34px; height: 40px; font-size: 10px; border-radius: 8px; }
+
 /* leitor */
 .viewer { display: grid; grid-template-columns: 150px 1fr; gap: 16px; height: calc(100vh - 140px); min-height: 460px; }
 .rail { overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
@@ -267,6 +282,7 @@ button { font: inherit; }
     <a href="#aulas" data-page="aulas" data-label="Aulas e bônus" aria-label="Aulas e bônus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></a>
     <a href="#mapas" data-page="mapas" data-label="Mapas de placas" aria-label="Mapas de placas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg></a>
     <a href="#videos" data-page="videos" data-label="Vídeo-aulas" aria-label="Vídeo-aulas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></a>
+    <a href="#materiais" data-page="materiais" data-label="Materiais (PDFs)" aria-label="Materiais (PDFs)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></a>
     <a href="#busca" data-page="busca" data-label="Buscar no conteúdo" aria-label="Buscar no conteúdo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></a>
   </nav>
   <div class="side-foot">
@@ -306,6 +322,7 @@ const ICON = {
   next: I('<polyline points="9 18 15 12 9 6"/>'),
   full: I('<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>'),
   cap: I('<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),
+  dl: I('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'),
 };
 const toast = (msg) => { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("#toasts").appendChild(t); setTimeout(() => t.remove(), 3200); };
 
@@ -342,7 +359,7 @@ function rota() {
   if (m && bySlug[m[1]]) return leitor(m[1], Number(m[2]));
   const mv = /^video-([a-z0-9-]+)$/.exec(h);
   if (mv && vById[mv[1]]) return videoPlayer(mv[1]);
-  const pg = { inicio, aulas, mapas, videos, busca }[h] || inicio;
+  const pg = { inicio, aulas, mapas, videos, materiais, busca }[h] || inicio;
   $$(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === (pg === inicio ? "inicio" : h)));
   pg();
 }
@@ -476,6 +493,7 @@ function busca() {
   $("#topSearch").value = termo;
   const t = semAcento(termo.trim());
   let res = [];
+  const resM = t.length >= 2 ? MATS.filter((m) => semAcento([m.titulo, m.descricao || "", m.tags.join(" ")].join(" ")).includes(t)) : [];
   const resV = t.length >= 2 ? VIDS.filter((v) => semAcento([v.titulo, v.descricao || "", v.tags.join(" "), v.capitulos.map((c) => c.titulo).join(" ")].join(" ")).includes(t)) : [];
   if (t.length >= 2) docs.forEach((d) => d.texto.forEach((txt, i) => {
     const s = semAcento(txt), k = s.indexOf(t);
@@ -484,14 +502,44 @@ function busca() {
       res.push({ d, p: i + 1, trecho: (ini ? "…" : "") + esc(txt.slice(ini, k)) + "<mark>" + esc(txt.slice(k, k + t.length)) + "</mark>" + esc(txt.slice(k + t.length, fim)) + (fim < txt.length ? "…" : "") });
     }
   }));
-  $("#content").innerHTML = `<div class="card"><div class="card-head"><h3>${t.length < 2 ? "Digite pelo menos 2 letras na busca acima" : `${res.length + resV.length} resultado(s) para "${esc(termo)}"`}</h3></div>
-    <div class="results" style="margin-top:8px">${resV.map(resVid).join("") + res.slice(0, 200).map((r) => `<div class="res" data-go="ler-${r.d.slug}-${r.p}">
+  $("#content").innerHTML = `<div class="card"><div class="card-head"><h3>${t.length < 2 ? "Digite pelo menos 2 letras na busca acima" : `${res.length + resV.length + resM.length} resultado(s) para "${esc(termo)}"`}</h3></div>
+    <div class="results" style="margin-top:8px">${resV.map(resVid).join("") + resM.map(resMat).join("") + res.slice(0, 200).map((r) => `<div class="res" data-go="ler-${r.d.slug}-${r.p}">
       <img src="${thImg(r.d.slug, r.p)}" alt=""><div><strong>${esc(r.d.num)} · ${esc(r.d.titulo)} · página ${r.p}</strong><p>${r.trecho}</p></div></div>`).join("")
       || (t.length >= 2 ? `<div class="empty">Nada encontrado. Tente outro termo, como o código da placa (LA-8241P), o sinal (VCORE, ALW) ou o sintoma ("não liga").</div>` : "")}</div></div>`;
   $$("[data-go]").forEach((x) => (x.onclick = () => ir(x.dataset.go)));
 }
 let tBusca;
 $("#topSearch").oninput = (e) => { clearTimeout(tBusca); tBusca = setTimeout(() => { termo = e.target.value; if (location.hash === "#busca") busca(); else ir("busca"); }, 300); };
+
+// ------------------------------------------------ Materiais (PDFs e arquivos)
+// Cadastro em materiais.json (ou pela página admin.html)
+let MATS = [], filtroMat = "";
+const urlSegura = (u) => /^(https:\/\/|materiais\/|videos\/)[^\s"'<>]+$/i.test(String(u || "").trim());
+const extDe = (u) => (/\.([a-z0-9]{2,5})$/i.exec(String(u || "").split(/[?#]/)[0]) || [, ""])[1].toLowerCase();
+const ROT = { pdf: "PDF", doc: "DOC", docx: "DOC", xls: "XLS", xlsx: "XLS", csv: "CSV", ppt: "PPT", pptx: "PPT", zip: "ZIP", rar: "ZIP", "7z": "ZIP", txt: "TXT", png: "IMG", jpg: "IMG", jpeg: "IMG", webp: "IMG" };
+const rotulo = (ext) => ROT[ext] || (ext && ext !== "link" ? ext.toUpperCase().slice(0, 4) : "LINK");
+const tamStr = (b) => (!b ? "" : b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
+function prepararMateriais(lista) {
+  MATS = (Array.isArray(lista) ? lista : []).filter((m) => m && m.titulo && urlSegura(m.url))
+    .map((m) => ({ ...m, tags: m.tags || [], ext: String(m.ext || extDe(m.url) || "link").toLowerCase() }));
+}
+const matLink = (m) => `href="${esc(m.url)}" target="_blank" rel="noopener"${m.ext !== "pdf" && !/^https:/.test(m.url) ? " download" : ""}`;
+const matCard = (m) => `<a class="card mat" ${matLink(m)} aria-label="Abrir ${esc(m.titulo)}"><span class="mat-ico">${esc(rotulo(m.ext))}</span>
+  <div class="grow"><strong>${esc(m.titulo)}</strong>${m.descricao ? `<p>${esc(m.descricao)}</p>` : ""}
+    ${m.tags.length ? `<div class="tags">${m.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
+    <span class="meta">${[rotulo(m.ext), tamStr(m.tamanho)].filter(Boolean).join(" · ")}</span></div><span class="mat-dl">${ICON.dl}</span></a>`;
+const resMat = (m) => `<a class="res" ${matLink(m)}><div class="mat-ico" style="width:44px;height:52px;font-size:11px">${esc(rotulo(m.ext))}</div>
+  <div><strong>Material · ${esc(m.titulo)}</strong><p>${esc((m.descricao || "").slice(0, 140))}</p></div></a>`;
+function materiais() {
+  titulo("Materiais de <em>apoio</em>", "PDFs, apostilas e arquivos das aulas para consultar e baixar");
+  if (!MATS.length) { $("#content").innerHTML = `<div class="card empty">Os materiais serão publicados aqui em breve.</div>`; return; }
+  const tags = [...new Set(MATS.flatMap((m) => m.tags))];
+  $("#content").innerHTML = `${tags.length ? `<div class="chips" id="mtags"><button class="${!filtroMat ? "on" : ""}" data-t="">Todos<span>${MATS.length}</span></button>${tags.map((t) =>
+    `<button class="${filtroMat === t ? "on" : ""}" data-t="${esc(t)}">${esc(t)}<span>${MATS.filter((m) => m.tags.includes(t)).length}</span></button>`).join("")}</div>` : ""}<div class="mats" id="mgrid"></div>`;
+  const draw = () => { $("#mgrid").innerHTML = MATS.filter((m) => !filtroMat || m.tags.includes(filtroMat)).map(matCard).join(""); };
+  $$("#mtags button").forEach((b) => (b.onclick = () => { filtroMat = b.dataset.t; $$("#mtags button").forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
+  draw();
+}
 
 // ------------------------------------------------ Vídeo-aulas
 // Cadastro em videos.json: basta o título e o link (YouTube, Vimeo, Google Drive ou arquivo .mp4)
@@ -563,6 +611,7 @@ function videoPlayer(id) {
   LS.set("trein_ultimo_video", id);
   const outros = VIDS.filter((x) => x !== v);
   const seek = v.m.kind !== "drive";
+  const anexos = (Array.isArray(v.materiais) ? v.materiais : []).filter((a) => a && a.url && urlSegura(a.url)).map((a) => ({ nome: a.nome || a.url.split("/").pop(), url: a.url, ext: extDe(a.url) }));
   $("#content").innerHTML = `<div class="player"><div>
       <div class="card" style="padding:12px"><div class="player-frame" id="vFrame">${embedHtml(v)}</div></div>
       <div class="card" style="margin-top:16px"><div class="card-head"><h3>${esc(v.titulo)}</h3>
@@ -572,6 +621,8 @@ function videoPlayer(id) {
     </div><aside style="display:flex;flex-direction:column;gap:16px">
       ${v.capitulos.length ? `<div class="card"><div class="card-head"><h3>Capítulos</h3></div><div class="card-body">${v.capitulos.map((c) =>
         `<button class="chap" data-s="${c.s}" ${seek ? "" : "disabled"}><b>${esc(c.t)}</b><span>${esc(c.titulo)}</span></button>`).join("")}</div></div>` : ""}
+      ${anexos.length ? `<div class="card"><div class="card-head"><h3>Materiais da aula</h3></div><div class="card-body">${anexos.map((a) =>
+        `<a class="anexo-link" ${matLink(a)}><span class="mat-ico">${esc(rotulo(a.ext))}</span><span>${esc(a.nome)}</span></a>`).join("")}</div></div>` : ""}
       ${outros.length ? `<div class="card"><div class="card-head"><h3>Outros vídeos</h3></div><div class="card-body">${outros.slice(0, 8).map((o) =>
         `<div class="side-vid" data-go="video-${o.id}"><div class="vid-mini">${ICON.play}</div><div><strong>${esc(o.titulo)}</strong>${o.duracao ? `<br><span class="muted">${esc(o.duracao)}</span>` : ""}</div></div>`).join("")}</div></div>` : ""}
     </aside></div>`;
@@ -681,10 +732,12 @@ fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.
   const ordem = ["aula-uefi", "bonus-01", "bonus-02", "bonus-03", "bonus-04", "bonus-05", "bonus-06", "mapas"];
   docs = ordem.map((s) => j.docs.find((d) => d.slug === s)).filter(Boolean);
   docs.forEach((d) => (bySlug[d.slug] = d));
-  // videos.json é opcional: se faltar ou tiver erro, o site continua funcionando sem vídeos
-  return fetch("videos.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
-}).then((vj) => {
+  // videos.json e materiais.json são opcionais: se faltar ou tiver erro, o site continua funcionando
+  const opc = (arq, chave) => fetch(arq + "?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  return Promise.all([opc("videos.json"), opc("materiais.json")]);
+}).then(([vj, mj]) => {
   prepararVideos(vj && vj.videos);
+  prepararMateriais(mj && mj.materiais);
   rota();
 }).catch(() => { $("#content").innerHTML = '<div class="card empty">Não foi possível carregar a lista de aulas. Recarregue a página.</div>'; });
 })();
