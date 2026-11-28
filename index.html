@@ -682,7 +682,7 @@ fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.
   docs = ordem.map((s) => j.docs.find((d) => d.slug === s)).filter(Boolean);
   docs.forEach((d) => (bySlug[d.slug] = d));
   // videos.json é opcional: se faltar ou tiver erro, o site continua funcionando sem vídeos
-  return fetch("videos.json").then((r) => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
+  return fetch("videos.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
 }).then((vj) => {
   prepararVideos(vj && vj.videos);
   rota();
