@@ -190,6 +190,29 @@ button { font: inherit; }
 .res mark { background: #fff0a8; color: #16263a; border-radius: 3px; padding: 0 2px; }
 .empty { padding: 40px; text-align: center; color: var(--muted); }
 
+/* vídeos */
+.vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 18px; }
+.vid { padding: 0; overflow: hidden; cursor: pointer; text-align: left; color: inherit; display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
+.vid:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(11,60,110,.14); }
+.vid-cover { aspect-ratio: 16 / 9; background: var(--hero); position: relative; display: grid; place-items: center; overflow: hidden; }
+.vid-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vid-play { position: relative; width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.93); color: var(--tel-blue); display: grid; place-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+.vid-play svg { width: 22px; height: 22px; margin-left: 3px; }
+.vid-dur { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.74); color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.doc-tag.vid-ok { background: var(--success); } .doc-tag.vid-new { background: var(--tel-green-dark); }
+.vid-mini { width: 70px; height: 52px; border-radius: 8px; background: var(--hero); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
+.vid-mini svg { width: 18px; height: 18px; }
+.player { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+.player-frame { aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
+.player-frame iframe, .player-frame video { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+.chap { display: flex; gap: 10px; align-items: baseline; width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: 13px; }
+.chap:hover:not(:disabled) { background: var(--primary-soft); }
+.chap:disabled { cursor: default; }
+.chap b { font-variant-numeric: tabular-nums; color: var(--primary); min-width: 46px; }
+.side-vid { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); cursor: pointer; font-size: 13px; }
+.side-vid:first-child { border-top: 0; }
+@media (max-width: 1100px) { .player { grid-template-columns: 1fr; } }
+
 /* leitor */
 .viewer { display: grid; grid-template-columns: 150px 1fr; gap: 16px; height: calc(100vh - 140px); min-height: 460px; }
 .rail { overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
@@ -243,6 +266,7 @@ button { font: inherit; }
     <a href="#inicio" data-page="inicio" data-label="Início" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></a>
     <a href="#aulas" data-page="aulas" data-label="Aulas e bônus" aria-label="Aulas e bônus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></a>
     <a href="#mapas" data-page="mapas" data-label="Mapas de placas" aria-label="Mapas de placas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg></a>
+    <a href="#videos" data-page="videos" data-label="Vídeo-aulas" aria-label="Vídeo-aulas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></a>
     <a href="#busca" data-page="busca" data-label="Buscar no conteúdo" aria-label="Buscar no conteúdo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></a>
   </nav>
   <div class="side-foot">
@@ -316,7 +340,9 @@ function rota() {
   document.body.classList.remove("fs");
   $("#sidebar").classList.remove("open");
   if (m && bySlug[m[1]]) return leitor(m[1], Number(m[2]));
-  const pg = { inicio, aulas, mapas, busca }[h] || inicio;
+  const mv = /^video-([a-z0-9-]+)$/.exec(h);
+  if (mv && vById[mv[1]]) return videoPlayer(mv[1]);
+  const pg = { inicio, aulas, mapas, videos, busca }[h] || inicio;
   $$(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === (pg === inicio ? "inicio" : h)));
   pg();
 }
@@ -374,13 +400,15 @@ function inicio() {
           : `<p class="muted" style="margin:6px 0 0">Nada em andamento. Abra uma aula ou um bônus e o progresso aparece aqui (fica salvo neste navegador).</p>`}
       </div></div>
     </div>
+    ${VIDS.length ? `<div class="sec-head"><h3>Vídeo-aulas</h3><button class="btn btn-ghost btn-sm" data-go="videos">Ver os ${VIDS.length} vídeos</button></div>
+    <div class="vids">${VIDS.slice(0, 4).map(vidCard).join("")}</div>` : ""}
     <div class="sec-head"><h3>Bônus de bancada</h3><button class="btn btn-ghost btn-sm" data-go="aulas">Abrir lista</button></div>
     <div class="docs">${docs.filter((d) => d.tipo === "bonus").map(docCard).join("")}</div>
     <div class="sec-head"><h3>Mapas de diagnóstico por placa</h3><button class="btn btn-ghost btn-sm" data-go="mapas">Ver os ${DATA.mapas.length - 1} mapas</button></div>
     <div class="maps">${DATA.mapas.filter((m) => m.marca !== "Capa" && m.marca !== "Complementar").slice(0, 8).map(mapCard).join("")}</div>`;
   $("#contBtn").onclick = () => ud ? ir(`ler-${ultimo.slug}-${ultimo.p}`) : ir("ler-aula-uefi-1");
   $$("[data-go]").forEach((b) => (b.onclick = () => ir(b.dataset.go)));
-  ligarCards($("#content")); ligarMapas($("#content"));
+  ligarCards($("#content")); ligarMapas($("#content")); ligarVideos($("#content"));
 }
 const kpi = (cls, ic, rot, val, foot) => `<div class="card kpi"><div class="kpi-top"><span class="kpi-icon ${cls}">${ic}</span>${rot}</div>
   <div class="kpi-value">${val}</div><div class="kpi-foot">${foot}</div></div>`;
@@ -448,6 +476,7 @@ function busca() {
   $("#topSearch").value = termo;
   const t = semAcento(termo.trim());
   let res = [];
+  const resV = t.length >= 2 ? VIDS.filter((v) => semAcento([v.titulo, v.descricao || "", v.tags.join(" "), v.capitulos.map((c) => c.titulo).join(" ")].join(" ")).includes(t)) : [];
   if (t.length >= 2) docs.forEach((d) => d.texto.forEach((txt, i) => {
     const s = semAcento(txt), k = s.indexOf(t);
     if (k >= 0) {
@@ -455,14 +484,114 @@ function busca() {
       res.push({ d, p: i + 1, trecho: (ini ? "…" : "") + esc(txt.slice(ini, k)) + "<mark>" + esc(txt.slice(k, k + t.length)) + "</mark>" + esc(txt.slice(k + t.length, fim)) + (fim < txt.length ? "…" : "") });
     }
   }));
-  $("#content").innerHTML = `<div class="card"><div class="card-head"><h3>${t.length < 2 ? "Digite pelo menos 2 letras na busca acima" : `${res.length} resultado(s) para "${esc(termo)}"`}</h3></div>
-    <div class="results" style="margin-top:8px">${res.slice(0, 200).map((r) => `<div class="res" data-go="ler-${r.d.slug}-${r.p}">
+  $("#content").innerHTML = `<div class="card"><div class="card-head"><h3>${t.length < 2 ? "Digite pelo menos 2 letras na busca acima" : `${res.length + resV.length} resultado(s) para "${esc(termo)}"`}</h3></div>
+    <div class="results" style="margin-top:8px">${resV.map(resVid).join("") + res.slice(0, 200).map((r) => `<div class="res" data-go="ler-${r.d.slug}-${r.p}">
       <img src="${thImg(r.d.slug, r.p)}" alt=""><div><strong>${esc(r.d.num)} · ${esc(r.d.titulo)} · página ${r.p}</strong><p>${r.trecho}</p></div></div>`).join("")
       || (t.length >= 2 ? `<div class="empty">Nada encontrado. Tente outro termo, como o código da placa (LA-8241P), o sinal (VCORE, ALW) ou o sintoma ("não liga").</div>` : "")}</div></div>`;
   $$("[data-go]").forEach((x) => (x.onclick = () => ir(x.dataset.go)));
 }
 let tBusca;
 $("#topSearch").oninput = (e) => { clearTimeout(tBusca); tBusca = setTimeout(() => { termo = e.target.value; if (location.hash === "#busca") busca(); else ir("busca"); }, 300); };
+
+// ------------------------------------------------ Vídeo-aulas
+// Cadastro em videos.json: basta o título e o link (YouTube, Vimeo, Google Drive ou arquivo .mp4)
+let VIDS = [], vById = {}, filtroTag = "";
+let vprog = LS.get("trein_videos", {});
+const vp = (id) => (vprog[id] = vprog[id] || {});
+const salvarV = () => LS.set("trein_videos", vprog);
+const slugify = (s) => semAcento(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "video";
+const segs = (t) => { const p = String(t).split(":").map(Number); return p.some(isNaN) ? 0 : p.reduce((a, x) => a * 60 + x, 0); };
+function midiaVideo(url) {
+  const u = String(url || "").trim(); let m;
+  if ((m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u)))
+    return { kind: "youtube", embed: `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0`, thumb: `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` };
+  if ((m = /vimeo\.com\/(?:video\/)?(\d+)/.exec(u))) {
+    const h = /[?&]h=([a-z0-9]+)/i.exec(u) || /vimeo\.com\/\d+\/([a-z0-9]+)/i.exec(u);
+    return { kind: "vimeo", embed: `https://player.vimeo.com/video/${m[1]}${h ? "?h=" + h[1] : ""}` };
+  }
+  if ((m = /drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/.exec(u))) return { kind: "drive", embed: `https://drive.google.com/file/d/${m[1]}/preview` };
+  if (/^(https:\/\/|videos\/)[^\s"'<>]+\.(mp4|webm|m4v)(\?[^\s"'<>]*)?$/i.test(u)) return { kind: "arquivo", src: u };
+  return null;
+}
+function prepararVideos(lista) {
+  VIDS = []; vById = {};
+  (Array.isArray(lista) ? lista : []).forEach((v, i) => {
+    const m = v && v.titulo && midiaVideo(v.url);
+    if (!m) { console.warn("Vídeo ignorado em videos.json (título ou link inválido):", v); return; }
+    let id = slugify(v.id || v.titulo); while (vById[id]) id += "-" + (i + 1);
+    const o = { ...v, id, m, thumb: v.thumb || m.thumb || "", tags: v.tags || [],
+      capitulos: (v.capitulos || []).map((c) => ({ s: segs(c.t), t: c.t, titulo: c.titulo })) };
+    VIDS.push(o); vById[id] = o;
+  });
+}
+const vidCard = (v) => {
+  const ok = vprog[v.id] && vprog[v.id].visto, novo = v.data && Date.now() - new Date(v.data + "T00:00:00") < 14 * 864e5;
+  return `<button class="card vid" data-vid="${v.id}" aria-label="Assistir ${esc(v.titulo)}">
+    <div class="vid-cover">${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy">` : ""}<span class="vid-play">${ICON.play}</span>
+      ${v.duracao ? `<span class="vid-dur">${esc(v.duracao)}</span>` : ""}
+      ${ok ? `<span class="doc-tag vid-ok">Assistido</span>` : novo ? `<span class="doc-tag vid-new">Novo</span>` : ""}</div>
+    <div class="doc-body"><h4>${esc(v.titulo)}</h4>${v.descricao ? `<p>${esc(v.descricao)}</p>` : ""}
+      ${v.tags.length ? `<div class="tags">${v.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}</div></button>`;
+};
+const resVid = (v) => `<div class="res" data-go="video-${v.id}"><div class="vid-mini">${ICON.play}</div>
+  <div><strong>Vídeo · ${esc(v.titulo)}</strong><p>${esc((v.descricao || "").slice(0, 140))}</p></div></div>`;
+function ligarVideos(el) { $$("[data-vid]", el).forEach((b) => (b.onclick = () => ir("video-" + b.dataset.vid))); }
+
+function videos() {
+  titulo("Vídeo-<em>aulas</em>", "Aulas gravadas pela equipe para assistir no seu ritmo");
+  if (!VIDS.length) { $("#content").innerHTML = `<div class="card empty">As vídeo-aulas serão publicadas aqui em breve.</div>`; return; }
+  const tags = [...new Set(VIDS.flatMap((v) => v.tags))];
+  $("#content").innerHTML = `${tags.length ? `<div class="chips" id="vtags"><button class="${!filtroTag ? "on" : ""}" data-t="">Todos<span>${VIDS.length}</span></button>${tags.map((t) =>
+    `<button class="${filtroTag === t ? "on" : ""}" data-t="${esc(t)}">${esc(t)}<span>${VIDS.filter((v) => v.tags.includes(t)).length}</span></button>`).join("")}</div>` : ""}
+    <div class="vids" id="vgrid"></div>`;
+  const draw = () => { $("#vgrid").innerHTML = VIDS.filter((v) => !filtroTag || v.tags.includes(filtroTag)).map(vidCard).join(""); ligarVideos($("#vgrid")); };
+  $$("#vtags button").forEach((b) => (b.onclick = () => { filtroTag = b.dataset.t; $$("#vtags button").forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
+  draw();
+}
+
+function embedHtml(v, ini = 0) {
+  const m = v.m;
+  if (m.kind === "arquivo") return `<video id="vEl" controls preload="metadata" playsinline ${v.thumb ? `poster="${esc(v.thumb)}"` : ""} src="${esc(m.src)}"></video>`;
+  let src = m.embed;
+  if (ini) src += m.kind === "youtube" ? `&start=${ini}&autoplay=1` : m.kind === "vimeo" ? `#t=${ini}s` : "";
+  return `<iframe src="${esc(src)}" title="${esc(v.titulo)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+}
+function videoPlayer(id) {
+  const v = vById[id], p = vp(id), i = VIDS.indexOf(v);
+  $$(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === "videos"));
+  titulo(`Vídeo · <em>${esc(v.titulo)}</em>`, v.descricao || "Vídeo-aula da equipe de manutenção");
+  LS.set("trein_ultimo_video", id);
+  const outros = VIDS.filter((x) => x !== v);
+  const seek = v.m.kind !== "drive";
+  $("#content").innerHTML = `<div class="player"><div>
+      <div class="card" style="padding:12px"><div class="player-frame" id="vFrame">${embedHtml(v)}</div></div>
+      <div class="card" style="margin-top:16px"><div class="card-head"><h3>${esc(v.titulo)}</h3>
+        <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="vVoltar">${ICON.back}Vídeos</button><button class="btn btn-ghost btn-sm" id="vOk"></button></span></div>
+        <div class="card-body">${v.descricao ? `<p class="muted" style="margin:0 0 10px">${esc(v.descricao)}</p>` : ""}
+          <div class="tags">${v.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}${v.duracao ? `<span class="tag">${esc(v.duracao)}</span>` : ""}</div></div></div>
+    </div><aside style="display:flex;flex-direction:column;gap:16px">
+      ${v.capitulos.length ? `<div class="card"><div class="card-head"><h3>Capítulos</h3></div><div class="card-body">${v.capitulos.map((c) =>
+        `<button class="chap" data-s="${c.s}" ${seek ? "" : "disabled"}><b>${esc(c.t)}</b><span>${esc(c.titulo)}</span></button>`).join("")}</div></div>` : ""}
+      ${outros.length ? `<div class="card"><div class="card-head"><h3>Outros vídeos</h3></div><div class="card-body">${outros.slice(0, 8).map((o) =>
+        `<div class="side-vid" data-go="video-${o.id}"><div class="vid-mini">${ICON.play}</div><div><strong>${esc(o.titulo)}</strong>${o.duracao ? `<br><span class="muted">${esc(o.duracao)}</span>` : ""}</div></div>`).join("")}</div></div>` : ""}
+    </aside></div>`;
+  const marcar = () => { $("#vOk").innerHTML = p.visto ? `${ICON.check}Assistido (desmarcar)` : `${ICON.check}Marcar como assistido`; };
+  marcar();
+  $("#vOk").onclick = () => { p.visto = !p.visto; salvarV(); marcar(); toast(p.visto ? "Vídeo marcado como assistido." : "Marcação removida."); };
+  $("#vVoltar").onclick = () => ir("videos");
+  $$("[data-go]").forEach((x) => (x.onclick = () => ir(x.dataset.go)));
+  $$(".chap[data-s]").forEach((b) => (b.onclick = () => {
+    const s = Number(b.dataset.s), el = $("#vEl");
+    if (el) { el.currentTime = s; el.play().catch(() => {}); } else $("#vFrame").innerHTML = embedHtml(v, s);
+  }));
+  const el = $("#vEl");
+  if (el) { // arquivo próprio: lembra onde a pessoa parou
+    let ult = 0;
+    el.addEventListener("loadedmetadata", () => { if (p.t && p.t < el.duration - 5) el.currentTime = p.t; });
+    el.addEventListener("timeupdate", () => { if (Math.abs(el.currentTime - ult) > 5) { ult = el.currentTime; p.t = Math.floor(ult); salvarV(); } });
+    el.addEventListener("ended", () => { p.visto = true; p.t = 0; salvarV(); marcar(); });
+  }
+}
 
 // ------------------------------------------------ Leitor de páginas
 let zoom = LS.get("trein_zoom", "fit");
@@ -552,6 +681,10 @@ fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.
   const ordem = ["aula-uefi", "bonus-01", "bonus-02", "bonus-03", "bonus-04", "bonus-05", "bonus-06", "mapas"];
   docs = ordem.map((s) => j.docs.find((d) => d.slug === s)).filter(Boolean);
   docs.forEach((d) => (bySlug[d.slug] = d));
+  // videos.json é opcional: se faltar ou tiver erro, o site continua funcionando sem vídeos
+  return fetch("videos.json").then((r) => (r.ok ? r.json() : { videos: [] })).catch(() => ({ videos: [] }));
+}).then((vj) => {
+  prepararVideos(vj && vj.videos);
   rota();
 }).catch(() => { $("#content").innerHTML = '<div class="card empty">Não foi possível carregar a lista de aulas. Recarregue a página.</div>'; });
 })();

@@ -10,5 +10,37 @@ Site da equipe de manutenção com a aula de UEFI vs BIOS Legado, os 6 bônus de
 ## Estrutura
 - `index.html`: o site (layout no estilo EstoquePro).
 - `data.json`: lista dos materiais, texto de cada página (para a busca) e títulos dos mapas.
+- `videos.json`: lista das vídeo-aulas (veja abaixo).
 - `pg/`: páginas em imagem (WebP). `th/`: miniaturas.
 - O progresso de leitura fica salvo no navegador de cada pessoa.
+
+## Como adicionar vídeo-aulas
+Edite o arquivo `videos.json` (pode ser direto no site do GitHub, pelo lápis ✏️) e acrescente um bloco para cada vídeo:
+
+```json
+{
+  "videos": [
+    {
+      "titulo": "UEFI na prática: como identificar o modo de boot",
+      "descricao": "Passo a passo para conferir se o Windows está em UEFI ou BIOS Legado.",
+      "url": "https://www.youtube.com/watch?v=XXXXXXXXXXX",
+      "duracao": "12:30",
+      "data": "2026-11-27",
+      "tags": ["UEFI", "Aula"],
+      "capitulos": [
+        { "t": "00:00", "titulo": "Introdução" },
+        { "t": "01:30", "titulo": "Identificando o modo" }
+      ]
+    }
+  ]
+}
+```
+Só `titulo` e `url` são obrigatórios. Separe os vídeos por vírgula.
+
+**Onde hospedar o vídeo (cole o link em `url`):**
+- **YouTube como "Não listado"** (recomendado): grátis, abre rápido no celular e só quem tem o link vê. Aceita links `youtube.com/watch`, `youtu.be` e `shorts`.
+- **Vimeo**: link normal da página do vídeo.
+- **Google Drive**: link de compartilhamento (`.../file/d/ID/view`) com acesso para quem tiver o link. Não suporta capítulos.
+- **Arquivo `.mp4` no próprio repositório**: coloque em uma pasta `videos/` e use `"url": "videos/aula-01.mp4"`. O GitHub aceita no máximo **100 MB por arquivo** (e o repositório deve ficar abaixo de ~1 GB), então só serve para vídeos curtos. Esse formato lembra onde a pessoa parou.
+
+Se um bloco estiver com link ou título inválido, ele é ignorado e o resto do site continua funcionando.
