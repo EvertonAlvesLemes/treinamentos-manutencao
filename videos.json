@@ -1,6 +1,13 @@
 {
   "videos": [
     {
+      "titulo": "Qual a diferença entre volt, watt e ampère? (#ManualMaker Lição 2, Vídeo 1)",
+      "descricao": "Diferença entre volt, watt e ampère. Vídeo do canal Manual do Mundo.",
+      "url": "https://www.youtube.com/watch?v=JtttnL28m3Q",
+      "data": "2026-11-27",
+      "tags": ["Eletrônica básica", "Bancada"]
+    },
+    {
       "titulo": "How a multimeter works (#ManualMaker Lição 2, Vídeo 2)",
       "descricao": "Como funciona um multímetro. Vídeo do canal Manual do Mundo.",
       "url": "https://www.youtube.com/watch?v=1WIWrmc-rBk",
