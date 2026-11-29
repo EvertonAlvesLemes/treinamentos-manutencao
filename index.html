@@ -804,6 +804,118 @@ const QUESTOES = [
   { q: "Como funciona o progresso pessoal do site sem servidor?", op: ["Fica salvo em uma conta central e aparece automaticamente em qualquer computador.", "É enviado ao GitHub sempre que uma página é aberta.", "Depende de instalar um aplicativo para sincronizar os dados.", "Ele fica salvo no localStorage deste navegador; não é sincronizado automaticamente com outros aparelhos."], a: 3 },
   { q: "Como as métricas de uso podem ser enviadas e consultadas?", op: ["O endereço autorizado em config.json envia eventos ao Apps Script; isso é separado do progresso individual salvo no localStorage.", "As métricas são gravadas em videos.json e sincronizadas com o progresso local.", "O Apps Script substitui o localStorage e sincroniza todas as páginas lidas.", "Basta inserir qualquer URL em config.json; o site enviará dados a qualquer endereço."], a: 0 },
 ];
+const QUESTOES_MATERIAIS = {
+  "material:materiais/parte-01-seguranca-e-fundamentos.pdf": [
+    ["Por que a bancada deve ser seca, estável e bem iluminada?", ["Para melhorar a aparência do equipamento", "Para reduzir riscos e permitir observar a montagem com segurança", "Para aumentar a tensão da fonte", "Para evitar calibrar os instrumentos"], 1],
+    ["O que deve ser feito antes de conectar instrumentos ou alimentar uma placa?", ["Aquecer os componentes", "Organizar o espaço e planejar apoios, cabos e medição", "Remover todos os fusíveis", "Aumentar ao máximo o limite de corrente"], 1],
+    ["Qual ação é adequada ao encontrar cabo danificado, carcaça quebrada ou proteção comprometida?", ["Usar apenas em baixa tensão", "Não utilizar o equipamento e registrar o dano", "Enrolar fita isolante e continuar", "Tocar diretamente no condutor"], 1],
+    ["Por que capacitores podem representar risco após o desligamento?", ["Eles se tornam permanentemente isolados", "Podem manter carga durante um tempo variável", "Sempre descarregam em menos de um segundo", "Só armazenam energia em tensão alternada"], 1],
+    ["Qual é a sequência segura antes de medir uma placa?", ["Desconectar, identificar elementos de armazenamento, aguardar e medir", "Ligar, medir resistência e desligar", "Cortar a fonte e tocar nos terminais", "Usar continuidade com o circuito ligado"], 0],
+    ["Como se deve movimentar uma ponta de prova ou trocar uma ligação?", ["Com o circuito energizado e protegido", "Depois de retirar a energia do circuito", "Enquanto altera a faixa", "Com o seletor em corrente"], 1],
+    ["Qual é a relação correta entre grandeza e modo de medição?", ["Tensão em série e corrente em paralelo", "Tensão em paralelo e corrente em série", "Resistência com o circuito ligado", "Continuidade com tensão aplicada"], 1],
+    ["Como se evita medir tensão com a ponta vermelha na entrada errada?", ["Sempre usar 10 A", "Definir grandeza, função, entrada e faixa antes de encostar", "Conectar primeiro em corrente", "Desligar o visor"], 1],
+    ["Qual procedimento inicia uma energização segura após um reparo?", ["Conectar tudo com alta corrente", "Ajustar tensão e polaridade com saída desligada", "Ignorar o esquema", "Aumentar a corrente até estabilizar"], 1],
+    ["Qual comportamento exige interromper imediatamente o teste?", ["Leitura estável em faixa adequada", "Aquecimento, cheiro ou corrente anormal", "Tensão medida em paralelo", "Descarga controlada"], 1]
+  ],
+  "material:materiais/parte-02-componentes-resistores-e-capacitores.pdf": [
+    ["O que indica o código de cores em um resistor axial?", ["Somente seu formato", "Valor, tolerância e, às vezes, outras especificações", "A tensão máxima da rede", "A polaridade"], 1],
+    ["Por que resistores SMD menores devem ser avaliados com cuidado?", ["Nunca dissipam calor", "Podem ter menos área e menor capacidade de potência", "Sempre são polarizados", "Não precisam de datasheet"], 1],
+    ["Qual é a propriedade mais importante de um capacitor?", ["Somente a aparência", "Capacitância, tensão máxima, polaridade e perdas", "A cor do terminal", "O ganho elétrico"], 1],
+    ["Antes de medir resistência em uma placa, o que é necessário?", ["Manter a alimentação ligada", "Desenergizar e descarregar o circuito", "Aumentar a faixa para 10 A", "Medir diretamente em tensões elevadas"], 1],
+    ["Como identificar um capacitor eletrolítico polarizado?", ["Pela forma e pela marca do terminal correspondente", "Sempre pela cor azul", "Somente pelo tamanho", "Não é necessário identificar"], 0],
+    ["Por que ESR e ripple importam em capacitores?", ["Não influenciam a aplicação", "Podem indicar perdas e adequação à tensão pulsante", "Determinam apenas o tamanho", "Substituem o valor de capacitância"], 1],
+    ["O que significa dielétrico em um capacitor?", ["O invólucro externo", "O material isolante entre as placas", "A tensão da rede", "A resistência interna do fio"], 1],
+    ["Qual informação não deve ser ignorada ao substituir uma bobina?", ["Somente o tamanho", "Indutância, fator Q, corrente, frequência e núcleo", "Apenas a cor", "Somente o valor em volts"], 1],
+    ["Como um potenciômetro difere de um resistor fixo?", ["Não pode conduzir corrente", "Possui terminais extremos e um cursor ajustável", "É sempre polarizado", "Só existe em SMD"], 1],
+    ["Qual é o cuidado principal ao substituir componentes de potência?", ["Escolher apenas pela aparência", "Respeitar potência, tensão, tecnologia e dissipação", "Usar sempre o menor valor", "Não consultar o datasheet"], 1]
+  ],
+  "material:materiais/parte-03-diodos-transistores-e-circuitos-integrados.pdf": [
+    ["O que define a substituição de um diodo retificador?", ["Somente o comprimento", "Polaridade, VRRM, IF, recuperação e encapsulamento", "Apenas a cor", "Somente o ganho"], 0],
+    ["No símbolo do diodo, o que a barra representa?", ["O ânodo", "O cátodo", "O gate", "O emissor"], 1],
+    ["Para que serve um diodo Zener?", ["Conduzir sem polaridade", "Operar em ruptura reversa controlada para referência ou limitação", "Aumentar o ganho", "Isolar redes ópticas"], 1],
+    ["Como um LED deve ser conectado?", ["Com polaridade correta e resistência limitadora de corrente", "Sem limite de corrente", "Com tensão reversa direta", "Somente entre dois positivos"], 0],
+    ["Qual comparação é válida entre transistores NPN e PNP?", ["Ambos possuem exatamente a mesma pinagem", "Diferem na polaridade e direção da corrente principal", "PNP não possui junções", "NPN só existe em potência"], 1],
+    ["Por que hFE não é um valor fixo confiável para projeto?", ["Varia com temperatura e condições de operação", "Não existe em transistores", "Só vale em diodos", "É igual em todos os fabricantes"], 0],
+    ["O que o valor VGS(th) indica em um MOSFET?", ["Potência máxima", "Início de condução garantido, sujeito às condições do datasheet", "Corrente máxima reversa", "A polaridade do diodo"], 1],
+    ["Por que o diodo de corpo de um MOSFET é importante?", ["Sempre elimina perdas", "Fornece um caminho intrínseco cuja polaridade depende do dispositivo", "Determina o ganho hFE", "É usado como resistência variável"], 1],
+    ["Qual informação é essencial ao substituir um regulador linear?", ["Somente a tensão nominal", "Pinagem, entrada, saída, habilitação, estabilidade e dissipação", "A cor do corpo", "Somente a forma"], 1],
+    ["Por que não se deve substituir um comparador por um op-amp sem análise?", ["Eles possuem sempre a mesma saída", "Arquitetura, realimentação, estabilidade e saída podem ser diferentes", "Comparadores não têm entradas", "Op-amps não funcionam com alimentação"], 1]
+  ],
+  "material:materiais/parte-04-instrumentos-fontes-e-reguladores.pdf": [
+    ["Qual é a primeira vantagem de ligar um instrumento em série com o circuito?", ["Permite medir tensão", "Permite medir corrente passando pelo mesmo caminho", "Aumenta a resistência interna", "Desliga o fusível"], 1],
+    ["Como um osciloscópio deve ser usado para medir tensão corretamente?", ["Sem referência de terra adequada", "Compondo GND, sonda, faixa e acoplamento conforme o sinal", "Sempre em escala máxima", "Em corrente contínua sem observar polaridade"], 1],
+    ["O que as entradas 4 mm e clips do osciloscópio ajudam a verificar?", ["Somente dissipação", "Conexão, referência e forma dos sinais", "A polaridade da rede", "O valor hFE"], 1],
+    ["Qual ajuste deve existir antes de energizar uma fonte de bancada?", ["Tensão e limite de corrente definidos com saída desligada", "Corrente máxima e tensão desligada", "Somente tensão sem limite", "Saída ligada antes das conexões"], 0],
+    ["O que CV indica em uma fonte regulada?", ["Regulação de corrente", "Regulação de tensão", "Proteção térmica", "Fonte desligada"], 1],
+    ["O que CC indica em uma fonte?", ["Corrente constante", "Tensão constante", "Limite de corrente ativo", "Circuito aberto"], 2],
+    ["Por que fontes paralelas ou em série exigem cuidado?", ["Elas nunca podem ser usadas", "Compartilhamento, polaridade e isolação podem mudar o funcionamento", "Só alteram a frequência", "Não possuem fios"], 1],
+    ["Qual é a vantagem de um regulador linear?", ["Eficiência sempre alta", "Saída simples e ruído reduzido, com maior dissipação", "Não exige diferença de tensão", "Não aquece"], 1],
+    ["O que dropout indica em um regulador?", ["Diferença mínima necessária entre entrada e saída", "Corrente máxima de entrada", "Tipo de encapsulamento", "Temperatura máxima"], 0],
+    ["Por que capacitores externos são importantes em reguladores?", ["Servem apenas como reserva visual", "Estabilizam entrada/saída conforme o datasheet", "Aumentam sempre a tensão", "Eliminam qualquer dissipação"], 1]
+  ],
+  "material:materiais/parte-05-conectores-placas-e-diagnostico.pdf": [
+    ["Qual sinal visual pode indicar risco antes da energização?", ["Oxidação, trinca, fuga ou superaquecimento", "Fonte ajustada corretamente", "Terminais limpos", "Dissipador fixado"], 0],
+    ["Por que pinos tortos ou oxidados devem ser registrados?", ["Não afetam o contato", "Podem gerar mau contato, aquecimento ou falha intermitente", "Melhoram a polaridade", "Indicam tensão certa"], 1],
+    ["Qual é o objetivo de rastrear por blocos?", ["Trocar todos os componentes", "Seguir alimentação e sinal até localizar o defeito", "Medir qualquer ponto ao acaso", "Aumentar a tensão"], 1],
+    ["Como deve começar o isolamento de uma falha?", ["Com medições seguras e evidências registradas", "Com curto deliberado", "Substituindo várias peças", "Aumentando a corrente"], 0],
+    ["Por que trilhas rompidas são uma hipótese importante?", ["Nunca afetam a placa", "Podem interromper sinais, alimentações ou referências", "Só alteram a aparência", "Sempre elevam o ganho"], 1],
+    ["O que fazer após encontrar solda defeituosa?", ["Energia imediatamente", "Confirmar a falha e reparar antes da validação", "Cobrir sem medir", "Aumentar a tensão"], 1],
+    ["Qual sequência segura representa diagnóstico?", ["Energia, adivinha, troca", "Inspeciona, mede desenergizado, testa hipótese e registra", "Aumenta limite, testa curto e observa", "Desmonta sem desligar"], 1],
+    ["Por que o enable de um bloco não deve ser ignorado?", ["Pode impedir ou permitir a saída do circuito", "É sempre massa", "Só aparece em fontes externas", "Não participa do esquema"], 0],
+    ["Qual é uma validação adequada após o reparo?", ["Observar somente o aspecto externo", "Registrar tensão, corrente, temperatura e comportamento", "Energia com limite máximo", "Não comparar com o esquema"], 1],
+    ["Quando o comportamento ficar anormal durante o teste?", ["Aumentar a corrente", "Interromper, desligar e investigar", "Continuar até estabilizar", "Remover o fusível"], 1]
+  ],
+  "material:materiais/bonus-01-checklist-visual-de-diagnostico-eletronico.pdf": [
+    ["Qual deve ser a primeira ação antes de abrir um equipamento?", ["Remover a bateria ou desconectar a alimentação", "Ligar em alta potência", "Medir resistência energizada", "Aumentar o limite"], 0],
+    ["Por que capacitores precisam de atenção no checklist?", ["Nunca armazenam carga", "Podem manter tensão depois do desligamento", "Só existem em fontes antigas", "Não aparecem no esquema"], 1],
+    ["Qual EPI é indicado na bancada eletrônica?", ["Óculos, luvas aplicáveis e proteção ESD", "Somente roupas comuns", "Apenas capacete", "Nenhum equipamento"], 0],
+    ["O que deve estar disponível antes de iniciar o diagnóstico?", ["Somente a peça do cliente", "Esquema, manual, instrumento adequado e área limpa", "Uma fonte improvisada", "Um novo equipamento"], 1],
+    ["Qual item pertence à inspeção visual?", ["Conectores firmes e cabos sem cortes", "Tensão máxima da rede", "Ganho do transistor", "Código de uma memória"], 0],
+    ["Quando não se deve medir resistência?", ["Com o circuito desenergizado", "Com o circuito ligado", "Após descarregar capacitores", "Com a fonte desconectada"], 1],
+    ["Qual é a sequência correta da primeira energização?", ["Conectar ligado e observar", "Definir tensão/polaridade/limite, ligar saída e observar", "Aumentar corrente até estabilizar", "Ignorar temperatura"], 1],
+    ["O que deve ser registrado durante a energização?", ["Tensão, corrente, temperatura e resultado", "Somente a hora", "Somente a cor", "Somente o modelo"], 0],
+    ["Quando se deve interromper uma energização?", ["Com corrente e temperatura normais", "Ao detectar curto, aquecimento ou comportamento anormal", "Ao estabilizar a tensão", "Ao usar o limite correto"], 1],
+    ["Por que o rastreamento é feito por blocos?", ["Para seguir alimentação e sinal até a falha", "Para trocar componentes aleatoriamente", "Para medir sem esquema", "Para elevar o consumo"], 0]
+  ],
+  "material:materiais/bonus-02-tabela-rapida-de-componentes-eletronicos.pdf": [
+    ["Qual unidade representa resistência?", ["Volt", "Ampere", "Ohm", "Farad"], 2],
+    ["Qual unidade representa capacitância?", ["Farad", "Henry", "Watt", "Hertz"], 0],
+    ["Qual unidade representa indutância?", ["Henry", "Ohm", "Siemens", "Farad"], 0],
+    ["Qual é a tolerância típica descrita por uma faixa marrom no resistor?", ["10%", "5%", "1%", "20%"], 2],
+    ["Qual letra costuma representar o cátodo em esquemas de diodo?", ["A barra no símbolo", "A ponta longa", "Sempre o pino B", "O terminal G"], 0],
+    ["Em um transistor NPN, como a corrente de controle é aplicada?", ["Entre emissor e coletor", "Entre base e emissor", "Entre coletor e base em paralelo", "Entre gate e dreno"], 1],
+    ["O que o fator Q descreve em uma bobina?", ["Qualidade relativa em determinada frequência", "Tensão máxima da rede", "Capacitância fixa", "Polaridade"], 0],
+    ["O que a primeira faixa de um capacitor eletrolítico indica?", ["Sempre seu valor em ohms", "Eletricamente não substitui a leitura do número impresso", "Somente sua tensão", "A polaridade em todos os modelos"], 1],
+    ["Qual componente normalmente protege contra excesso de tensão transitória?", ["Diodo supressor ou TVS", "Resistor variável", "Bobina sem núcleo", "LED verde"], 0],
+    ["Por que uma tabela rápida não substitui o datasheet?", ["Porque o datasheet confirma limites e pinagem reais", "Porque tabelas são ilegíveis", "Porque o datasheet não existe", "Porque toda pinagem é igual"], 0]
+  ],
+  "material:materiais/bonus-03-guia-visual-de-medicoes-com-multimetro.pdf": [
+    ["Como medir tensão em um circuito?", ["Em série com o ramo", "Em paralelo entre os pontos", "Com o circuito aberto", "Na entrada de corrente"], 1],
+    ["Como medir corrente?", ["Em paralelo diretamente", "Em série com o caminho da corrente", "Entre GND e GND", "Na entrada V/Ω"], 1],
+    ["Como medir resistência corretamente?", ["Com o circuito desenergizado", "Com tensão aplicada", "Na entrada de corrente de 10 A", "Enquanto o instrumento mede tensão"], 0],
+    ["Qual é o erro crítico ao medir tensão?", ["Usar a faixa acima do valor", "Conectar a ponta vermelha na entrada de corrente", "Medir em paralelo", "Começar em escala alta"], 1],
+    ["Como verificar continuidade?", ["Com circuito desenergizado e função adequada", "Com tensão de alimentação ligada", "Na entrada de corrente em série", "Sem tocar nas pontas"], 0],
+    ["Qual é a referência da medição de diodo?", ["Queda direta e polaridade", "Somente a corrente alternada", "Somente a resistência", "Somente tensão de rede"], 0],
+    ["Por que se deve verificar as duas entradas antes de encostar?", ["Para evitar curto e dano ao instrumento", "Para acelerar o display", "Para alterar o resistor", "Para aumentar o fusível"], 0],
+    ["O que fazer ao iniciar uma medição manual?", ["Começar acima do valor esperado", "Começar na menor faixa sempre", "Usar a entrada de 10 A", "Desconectar o terra"], 0],
+    ["Como medir corrente CA em relação à corrente contínua?", ["Usar função e faixa compatíveis com a grandeza", "Usar sempre resistência", "Conectar em paralelo", "Manter continuidade ativada"], 0],
+    ["Por que a condição da bateria do multímetro importa?", ["Pode afetar leituras e funcionar anormalmente", "Não afeta nenhuma medição", "Aumenta a tensão da rede", "Só altera a cor do visor"], 0]
+  ],
+  "material:materiais/bonus-04-calculadora-pratica-de-eletronica.pdf": [
+    ["Qual é a fórmula da Lei de Ohm para tensão?", ["V = R × I", "V = R / I", "I = R × V", "R = V × I"], 0],
+    ["Qual é a fórmula da potência elétrica?", ["P = V × I", "P = V / R", "P = R × I", "P = V + I"], 0],
+    ["Qual fórmula calcula resistência equivalente de resistores em série?", ["Req = R1 + R2 + ...", "Req = 1/R1 + 1/R2", "Req = R1 × R2", "Req = R1 - R2"], 0],
+    ["Como calcular a resistência de dois resistores em paralelo?", ["(R1 × R2) / (R1 + R2)", "R1 + R2", "R1 - R2", "R1 × R2 × R1"], 0],
+    ["Qual é o resistor equivalente em paralelo sempre menor que?", ["A soma de todos", "O menor resistor individual positivo", "O maior resistor individual", "A tensão aplicada"], 1],
+    ["Como calcular o resistor de um LED a partir da tensão da fonte?", ["R = (Vs - Vf) / If", "R = Vs × Vf × If", "R = (Vs + Vf) / If", "R = Vs / Vf"], 0],
+    ["Por que a potência do resistor deve ser considerada?", ["Para dimensionar dissipação e margem térmica", "Somente para calcular cor", "Para medir frequência", "Para alterar o LED"], 0],
+    ["Em um divisor sem carga, qual tensão aparece no nó inferior?", ["Vin × R2 / (R1 + R2)", "Vin × R1 / R2", "Vin × R1 × R2", "Zero sempre"], 0],
+    ["O que acontece ao ligar carga no divisor de tensão?", ["A resistência inferior diminui e a tensão pode cair", "A tensão aumenta sempre", "Nada muda", "O resistor superior some"], 0],
+    ["Por que um divisor não substitui um regulador?", ["Sua tensão varia com a carga e não regula potência", "Ele gera tensão infinita", "Não usa resistores", "Só funciona em corrente alternada"], 0]
+  ]
+};
+const questoesDoMaterial = (chave) => (QUESTOES_MATERIAIS[chave] || []).map(([q, op, a]) => ({ q, op, a }));
+const questoesDaAvaliacao = (chave, final) => final ? QUESTOES : (questoesDoMaterial(chave).length ? questoesDoMaterial(chave) : QUESTOES);
 let avaliacaoAtual = null;
 function unidadesAvaliaveis() {
   const materiais = [
@@ -847,9 +959,11 @@ function todosAprovados() {
 function abrirAvaliacao(chave, final = false) {
   if (final && !todosAprovados()) return;
   avaliacaoAtual = { chave, final };
+  const questoes = questoesDaAvaliacao(chave, final);
+  avaliacaoAtual.questoes = questoes;
   $("#avaliacaoTit").textContent = final ? "Prova final" : "Avaliação da unidade";
   $("#avaliacaoDesc").textContent = "São 10 questões objetivas. Você precisa acertar pelo menos 7 para ser aprovado(a).";
-  $("#avaliacaoQuestions").innerHTML = QUESTOES.map((q, i) => `<fieldset class="quiz-q"><legend>${i + 1}. ${esc(q.q)}</legend>
+  $("#avaliacaoQuestions").innerHTML = questoes.map((q, i) => `<fieldset class="quiz-q"><legend>${i + 1}. ${esc(q.q)}</legend>
     ${q.op.map((op, j) => `<label class="quiz-option"><input type="radio" name="q${i}" value="${j}"><span>${esc(op)}</span></label>`).join("")}</fieldset>`).join("");
   $("#avaliacaoResultado").textContent = "";
   $("#avaliacaoResultado").className = "";
@@ -874,7 +988,8 @@ $("#avaliacaoModal").addEventListener("keydown", (e) => { if (e.key === "Escape"
 $("#avaliacaoForm").onsubmit = (e) => {
   e.preventDefault();
   if (!avaliacaoAtual) return;
-  const respostas = QUESTOES.map((_, i) => {
+  const questoes = avaliacaoAtual.questoes || QUESTOES;
+  const respostas = questoes.map((_, i) => {
     const marcada = $(`#avaliacaoQuestions input[name="q${i}"]:checked`);
     return marcada ? Number(marcada.value) : -1;
   });
@@ -883,7 +998,7 @@ $("#avaliacaoForm").onsubmit = (e) => {
     $("#avaliacaoResultado").textContent = "Responda às 10 questões antes de enviar.";
     return;
   }
-  const nota = respostas.reduce((n, r, i) => n + (r === QUESTOES[i].a ? 1 : 0), 0);
+  const nota = respostas.reduce((n, r, i) => n + (r === questoes[i].a ? 1 : 0), 0);
   const passou = nota >= 7, data = new Date().toISOString();
   const { chave, final } = avaliacaoAtual;
   const anterior = final ? avaliacoes.final : (avaliacoes.units[chave] || {});
