@@ -238,6 +238,8 @@ a.side-btn { text-decoration: none; }
 .modal-card input { width: 100%; font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; outline: none; }
 .modal-card input:focus { border-color: var(--primary-2); box-shadow: 0 0 0 4px var(--primary-soft); }
 .modal-card .row { display: flex; gap: 10px; margin-top: 16px; justify-content: flex-end; flex-wrap: wrap; }
+.action-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.action-buttons .btn { white-space: nowrap; }
 .quiz-card { width: min(820px, 100%); max-height: calc(100vh - 32px); overflow: auto; }
 .quiz-q { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
 .quiz-q legend { padding: 0 6px; font-weight: 650; line-height: 1.4; }
@@ -433,7 +435,9 @@ if (!avaliacoes.final || typeof avaliacoes.final !== "object" || Array.isArray(a
 const salvarAvaliacoes = () => LS.set("trein_avaliacoes", avaliacoes);
 const unitPassou = (chave) => !!(avaliacoes.units[chave] && avaliacoes.units[chave].passou);
 function sincronizarProgressoAulas() {
-  docs.forEach((d) => { pr(d.slug).concluida = unitPassou("aula:" + d.slug); });
+  docs.forEach((d) => {
+    if (unitPassou("aula:" + d.slug)) pr(d.slug).concluida = true;
+  });
   salvarProg();
 }
 
@@ -714,10 +718,12 @@ const matCard = (m) => `<div class="card mat-entry"><a class="mat" data-mat="${e
   <div class="grow"><strong>${esc(m.titulo)}</strong>${m.descricao ? `<p>${esc(m.descricao)}</p>` : ""}
     ${m.tags.length ? `<div class="tags">${m.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
     <span class="meta">${[rotulo(m.ext), tamStr(m.tamanho)].filter(Boolean).join(" · ")}</span></div><span class="mat-dl">${ICON.dl}</span></a>
-  <button type="button" class="btn btn-ghost btn-sm mat-assess" data-assess="${esc(materialKey(m))}">${botaoAvaliacao(materialKey(m))}</button></div>`;
+  <div class="action-buttons"><button type="button" class="btn btn-ghost btn-sm mat-concluir" data-concluir="${esc(materialKey(m))}">${unitPassou(materialKey(m)) ? "Concluído" : "Concluir"}</button>
+  <button type="button" class="btn btn-primary btn-sm mat-assess" data-assess="${esc(materialKey(m))}" ${unitPassou(materialKey(m)) ? "disabled" : ""}>${unitPassou(materialKey(m)) ? "Aprovado" : "Concluir e fazer avaliação"}</button></div></div>`;
 const resMat = (m) => `<div class="res mat-res"><a class="mat-res-link" data-mat="${esc(m.titulo)}" ${matLink(m)}><div class="mat-ico" style="width:44px;height:52px;font-size:11px">${esc(rotulo(m.ext))}</div>
   <div><strong>Material · ${esc(m.titulo)}</strong><p>${esc((m.descricao || "").slice(0, 140))}</p></div></a>
-  <button type="button" class="btn btn-ghost btn-sm" data-assess="${esc(materialKey(m))}">${botaoAvaliacao(materialKey(m))}</button></div>`;
+  <div class="action-buttons"><button type="button" class="btn btn-ghost btn-sm" data-concluir="${esc(materialKey(m))}">${unitPassou(materialKey(m)) ? "Concluído" : "Concluir"}</button>
+  <button type="button" class="btn btn-primary btn-sm" data-assess="${esc(materialKey(m))}" ${unitPassou(materialKey(m)) ? "disabled" : ""}>${unitPassou(materialKey(m)) ? "Aprovado" : "Concluir e fazer avaliação"}</button></div></div>`;
 function materiais() {
   titulo("Materiais de <em>apoio</em>", "PDFs, apostilas e arquivos das aulas para consultar e baixar");
   if (!MATS.length) { $("#content").innerHTML = `<div class="card empty">Os materiais serão publicados aqui em breve.</div>`; return; }
@@ -821,6 +827,18 @@ function ligarBotoesAvaliacao(el) {
     b.disabled = unitPassou(b.dataset.assess);
     b.onclick = () => abrirAvaliacao(b.dataset.assess);
   });
+  $$("[data-concluir]", el).forEach((b) => {
+    b.onclick = () => {
+      const chave = b.dataset.concluir;
+      const registro = avaliacoes.units[chave] || {};
+      avaliacoes.units[chave] = { ...registro, concluida: true };
+      salvarAvaliacoes();
+      track("aula_concluida", unidadesAvaliaveis().find((u) => u.chave === chave)?.titulo || chave);
+      toast("Unidade concluída.");
+      b.innerHTML = "Concluído";
+      b.disabled = true;
+    };
+  });
 }
 function todosAprovados() {
   const unidades = unidadesAvaliaveis();
@@ -886,6 +904,8 @@ $("#avaliacaoForm").onsubmit = (e) => {
       const jaVisto = p.visto;
       p.visto = passou; p.t = 0; salvarV();
       if (passou && v && !jaVisto) track("video_concluido", v.titulo, "avaliação", true);
+    } else if (chave.startsWith("material:")) {
+      avaliacoes.units[chave] = { ...avaliacoes.units[chave], ...registro, concluida: passou };
     }
   }
   salvarAvaliacoes();
@@ -898,11 +918,13 @@ $("#avaliacaoForm").onsubmit = (e) => {
   $("#avaliacaoEnviar").textContent = "Resultado registrado";
 };
 function atualizarBotaoVideo(v) {
-  const b = $("#vOk");
-  if (!b) return;
+  const concluir = $("#vConcluir"), avaliar = $("#vAvaliar");
+  if (!concluir || !avaliar) return;
   const ok = unitPassou("video:" + v.id), p = vp(v.id);
-  b.innerHTML = ok ? `${ICON.check}Aprovado` : p.visto ? `${ICON.check}Assistido · Fazer avaliação` : `${ICON.check}Marcar como assistido e avaliar`;
-  b.disabled = ok;
+  concluir.innerHTML = ok ? `${ICON.check}Aprovado` : p.visto ? `${ICON.check}Concluído` : `${ICON.check}Concluir`;
+  concluir.disabled = ok || p.visto;
+  avaliar.innerHTML = ok ? `${ICON.check}Avaliação aprovada` : `${ICON.check}Concluir e fazer avaliação`;
+  avaliar.disabled = ok;
 }
 function concluirVideo(v, modo, marcar) {
   const p = vp(v.id);
@@ -948,7 +970,7 @@ window.addEventListener("message", (e) => {
       if (du > 60) { const pc = (100 * t) / du; [25, 50, 75].forEach((m) => { if (pc >= m) track("video_marco", ytCtx.titulo, m + "%", true); }); if (pc >= 90) fim = true; }
     }
   }
-  if (fim && !p.visto) { const v = vById[ytCtx.id]; if (v) { toast("Vídeo marcado como assistido. Responda à avaliação para concluir."); concluirVideo(v, "auto", ytCtx.marcar); } }
+  if (fim && !p.visto) { const v = vById[ytCtx.id]; if (v) { p.visto = true; p.t = 0; salvarV(); track("video_concluido", v.titulo, "auto", true); ytCtx.marcar(); toast("Vídeo concluído."); } }
 });
 function videoPlayer(id) {
   const v = vById[id], p = vp(id), i = VIDS.indexOf(v);
@@ -962,7 +984,7 @@ function videoPlayer(id) {
   $("#content").innerHTML = `<div class="player"><div>
       <div class="card" style="padding:12px"><div class="player-frame" id="vFrame">${embedHtml(v, retomar(v, p), false)}</div></div>
       <div class="card" style="margin-top:16px"><div class="card-head"><h3>${esc(v.titulo)}</h3>
-        <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="vVoltar">${ICON.back}Vídeos</button><button class="btn btn-ghost btn-sm" id="vOk"></button></span></div>
+        <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="vVoltar">${ICON.back}Vídeos</button><button class="btn btn-ghost btn-sm" id="vConcluir"></button><button class="btn btn-primary btn-sm" id="vAvaliar"></button></span></div>
         <div class="card-body">${v.descricao ? `<p class="muted" style="margin:0 0 10px">${esc(v.descricao)}</p>` : ""}
           <div class="tags">${v.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}${v.duracao ? `<span class="tag">${esc(v.duracao)}</span>` : ""}</div></div></div>
     </div><aside style="display:flex;flex-direction:column;gap:16px">
@@ -977,10 +999,19 @@ function videoPlayer(id) {
   const marcar = () => atualizarBotaoVideo(v);
   marcar(); ligarYT(v, marcar);
   ligarBotoesAvaliacao($("#content"));
-  $("#vOk").onclick = () => {
+  $("#vConcluir").onclick = () => {
     if (unitPassou("video:" + v.id)) return;
-    if (p.visto) abrirAvaliacao("video:" + v.id);
-    else { toast("Vídeo marcado como assistido. Responda à avaliação para concluir."); concluirVideo(v, "manual", marcar); }
+    p.visto = true; p.t = 0; salvarV();
+    track("video_concluido", v.titulo, "manual", true);
+    marcar();
+    toast("Vídeo concluído.");
+  };
+  $("#vAvaliar").onclick = () => {
+    if (unitPassou("video:" + v.id)) return;
+    p.visto = true; p.t = 0; salvarV();
+    track("video_concluido", v.titulo, "avaliação", true);
+    marcar();
+    abrirAvaliacao("video:" + v.id);
   };
   $("#vVoltar").onclick = () => ir("videos");
   $$("[data-go]").forEach((x) => (x.onclick = () => ir(x.dataset.go)));
@@ -996,7 +1027,7 @@ function videoPlayer(id) {
       if (Math.abs(el.currentTime - ult) > 5) { ult = el.currentTime; p.t = Math.floor(ult); salvarV(); }
       if (el.duration > 60) { const pc = (100 * el.currentTime) / el.duration; [25, 50, 75].forEach((m) => { if (pc >= m) track("video_marco", v.titulo, m + "%", true); }); }
     });
-    el.addEventListener("ended", () => { if (!p.visto) { toast("Vídeo marcado como assistido. Responda à avaliação para concluir."); concluirVideo(v, "auto", marcar); } });
+    el.addEventListener("ended", () => { if (!p.visto) { p.visto = true; p.t = 0; salvarV(); track("video_concluido", v.titulo, "auto", true); marcar(); toast("Vídeo concluído."); } });
   }
 }
 
@@ -1030,7 +1061,7 @@ function leitor(slug, n) {
             <div class="pagewrap"><img id="pgImg" alt=""></div>
             <button class="nav-float next" id="nextBtn" aria-label="Próxima página">${ICON.next}</button></div>
           <div class="stage-foot"><span class="grow" id="stFoot"></span>
-            <button class="btn btn-ghost btn-sm" id="conclBtn"></button></div>
+            <div class="action-buttons"><button class="btn btn-ghost btn-sm" id="conclBtn"></button><button class="btn btn-primary btn-sm" id="avalBtn"></button></div></div>
         </div>
       </div>`;
     $("#voltar").onclick = () => ir(d.tipo === "mapas" ? "mapas" : "aulas");
@@ -1057,10 +1088,22 @@ function leitor(slug, n) {
   const atual = $(`#rail button[data-p="${n}"]`); if (atual) atual.scrollIntoView({ block: "nearest" });
   $("#stFoot").textContent = `${vis.size} de ${d.paginas} páginas abertas · use as setas ← → do teclado para trocar de página`;
   const cb = $("#conclBtn");
+  const ab = $("#avalBtn");
   const chaveAula = "aula:" + slug, aprovada = unitPassou(chaveAula);
-  cb.innerHTML = aprovada ? `${ICON.check}Aprovada` : botaoAvaliacao(chaveAula);
-  cb.disabled = aprovada;
-  cb.onclick = () => abrirAvaliacao(chaveAula);
+  cb.innerHTML = aprovada || p.concluida ? `${ICON.check}Concluída` : `${ICON.check}Concluir`;
+  cb.disabled = aprovada || p.concluida;
+  cb.onclick = () => {
+    p.concluida = true; salvarProg();
+    track("aula_concluida", d.titulo);
+    cb.innerHTML = `${ICON.check}Concluída`; cb.disabled = true;
+    toast("Aula concluída.");
+  };
+  ab.innerHTML = aprovada ? `${ICON.check}Avaliação aprovada` : `${ICON.check}Concluir e fazer avaliação`;
+  ab.disabled = aprovada;
+  ab.onclick = () => {
+    p.concluida = true; salvarProg();
+    abrirAvaliacao(chaveAula);
+  };
   aplicarZoom();
   if (n < d.paginas) { const pre = new Image(); pre.src = pgImg(slug, n + 1); }
 }
