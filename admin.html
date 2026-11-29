@@ -439,9 +439,20 @@ $("#xSalvarUrl").onclick = async () => {
   const u = $("#xUrl").value.trim();
   if (!COLETA_RE.test(u)) return msg($("#xSetupMsg"), "err", "O endereço deve ser o URL do app da Web, no formato https://script.google.com/macros/s/.../exec");
   ocupar(true); msg($("#xSetupMsg"), "info", "Testando a conexão com o script...");
+  let falha = "";
   try {
-    const r = await fetch(u + "?acao=ping", { cache: "no-store" }); const j = await r.json(); if (!j.ok) throw new Error("x");
-  } catch { msg($("#xSetupMsg"), "err", "Não consegui falar com o script. Confira se, na implantação, 'Quem pode acessar' está como 'Qualquer pessoa' e se você copiou o URL que termina em /exec."); ocupar(false); return; }
+    const r = await fetch(u + "?acao=ping", { cache: "no-store" }); const txt = await r.text(); let j = null;
+    try { j = JSON.parse(txt); } catch { falha = "html"; }
+    if (!falha && !(j && j.ok)) falha = "resposta";
+  } catch { falha = "rede"; }
+  if (falha) {
+    const teste = `<a href="${esc(u)}?acao=ping" target="_blank" rel="noopener">Abrir o teste em outra aba</a>`;
+    const txt = falha === "rede" ? "O Google bloqueou o acesso a esse endereço (normalmente porque a implantação ainda exige login). No Apps Script: Implantar → Gerenciar implantações → lápis ✏️ → em 'Quem pode acessar' escolha 'Qualquer pessoa' (não 'com Conta do Google') → Versão: Nova versão → Implantar. Depois tente de novo."
+      : falha === "html" ? "O endereço respondeu, mas não é o script de métricas. Confira se você colou o código COMPLETO (botão 'Copiar código do script'), salvou no disquete 💾 e só depois criou a implantação. O código precisa ter a função doGet."
+      : "O script respondeu, mas não confirmou o teste. Cole o código completo de novo, salve, e crie uma nova versão da implantação.";
+    $("#xSetupMsg").innerHTML = `<div class="msg err">${esc(txt)}<br><br>${teste}: o resultado certo é aparecer somente <code>{"ok":true}</code>. Se aparecer uma tela de login do Google, a implantação ainda está restrita.</div>`;
+    ocupar(false); return;
+  }
   try {
     const corpo = { message: "Ativa a coleta de métricas", content: paraB64(JSON.stringify({ coleta: u }, null, 2) + "\n"), branch: BRANCH }; if (X.cfgSha) corpo.sha = X.cfgSha;
     const r = await gh("config.json", { method: "PUT", body: JSON.stringify(corpo) }); X.cfgSha = r.content.sha; X.coleta = u;
