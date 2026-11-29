@@ -49,3 +49,6 @@ Só `titulo` e `url` são obrigatórios. Separe os vídeos por vírgula.
 - **Arquivo `.mp4` no próprio repositório**: coloque em uma pasta `videos/` e use `"url": "videos/aula-01.mp4"`. O GitHub aceita no máximo **100 MB por arquivo** (e o repositório deve ficar abaixo de ~1 GB), então só serve para vídeos curtos. Esse formato lembra onde a pessoa parou.
 
 Se um bloco estiver com link ou título inválido, ele é ignorado e o resto do site continua funcionando.
+
+## Nome e progresso de cada pessoa
+Na primeira visita o site pergunta o nome. O nome aparece na saudação e no topo da página, e o botão com o nome abre **Seu progresso** (vídeos assistidos, páginas lidas, aulas concluídas). Vídeos do YouTube são marcados como assistidos sozinhos (ao chegar em 90% ou terminar) e retomam de onde a pessoa parou. Tudo fica salvo apenas no navegador de cada pessoa (`localStorage`); não há servidor, então quem administra não vê o progresso da equipe.

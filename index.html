@@ -214,6 +214,29 @@ a.side-btn { text-decoration: none; }
 .side-vid:first-child { border-top: 0; }
 @media (max-width: 1100px) { .player { grid-template-columns: 1fr; } }
 
+/* perfil */
+.chip-user { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--glass-border); background: var(--glass-strong); color: var(--text);
+  padding: 5px 14px 5px 5px; border-radius: 99px; cursor: pointer; font-weight: 600; max-width: 220px; }
+.chip-user:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.chip-user .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+:root[data-theme="dark"] .avatar { color: #061a2e; }
+.avatar.big { width: 68px; height: 68px; font-size: 28px; }
+.avatar svg { width: 16px; height: 16px; }
+.perfil-head { display: flex; gap: 18px; align-items: center; padding: 20px 22px; margin-bottom: 16px; flex-wrap: wrap; }
+.perfil-head .grow { flex: 1; min-width: 220px; }
+.perfil-head h3 { margin: 0; font-size: 20px; }
+.perfil-head p { margin: 4px 0 0; font-size: 12.5px; }
+.perfil-head .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.modal { position: fixed; inset: 0; z-index: 80; background: rgba(8,20,36,.62); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 16px; }
+.modal[hidden] { display: none; }
+.modal-card { width: min(440px, 100%); padding: 28px 26px; background: var(--glass-strong); }
+.modal-card h2 { margin: 0 0 6px; font-size: 21px; }
+.modal-card p { margin: 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.modal-card input { width: 100%; font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; outline: none; }
+.modal-card input:focus { border-color: var(--primary-2); box-shadow: 0 0 0 4px var(--primary-soft); }
+.modal-card .row { display: flex; gap: 10px; margin-top: 16px; justify-content: flex-end; flex-wrap: wrap; }
+
 /* materiais */
 .mats { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .mat { display: flex; gap: 14px; align-items: center; padding: 14px 16px; text-decoration: none; color: inherit; transition: transform .2s, box-shadow .2s; }
@@ -299,11 +322,20 @@ a.res { text-decoration: none; color: inherit; }
     <div class="top-actions">
       <label class="search" for="topSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input id="topSearch" type="search" placeholder="Buscar placa, sintoma, sinal (ex.: LA-8241P, VCORE, mbr2gpt)..." autocomplete="off"></label>
+      <button class="chip-user" id="userChip" aria-label="Meu perfil e progresso"></button>
     </div>
   </header>
   <section id="content"><div class="empty">Carregando as aulas...</div></section>
 </main>
 <div class="toasts" id="toasts"></div>
+<div class="modal" id="nomeModal" hidden role="dialog" aria-modal="true" aria-labelledby="nomeTit">
+  <form class="card modal-card" id="nomeForm">
+    <h2 id="nomeTit">Bem-vindo(a)! Qual é o seu nome?</h2>
+    <p>Usamos o nome para personalizar o site e mostrar as aulas que você já assistiu. Seu nome e seu progresso ficam salvos <b>somente neste navegador</b>.</p>
+    <input id="nomeInput" type="text" maxlength="40" placeholder="Digite seu nome" autocomplete="name" required>
+    <div class="row"><button type="button" class="btn btn-ghost" id="nomeSkip">Agora não</button><button type="submit" class="btn btn-primary">Continuar</button></div>
+  </form>
+</div>
 
 <script>
 (() => {
@@ -333,6 +365,8 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } },
 };
+let nome = String(LS.get("trein_nome", "") || "");
+const primeiroNome = () => nome.split(/\s+/)[0] || "";
 let prog = LS.get("trein_prog", {});
 const pr = (slug) => (prog[slug] = prog[slug] || { vistas: [], ultima: 1, concluida: false });
 const salvarProg = () => LS.set("trein_prog", prog);
@@ -361,7 +395,7 @@ function rota() {
   if (m && bySlug[m[1]]) return leitor(m[1], Number(m[2]));
   const mv = /^video-([a-z0-9-]+)$/.exec(h);
   if (mv && vById[mv[1]]) return videoPlayer(mv[1]);
-  const pg = { inicio, aulas, mapas, videos, materiais, busca }[h] || inicio;
+  const pg = { inicio, aulas, mapas, videos, materiais, perfil, busca }[h] || inicio;
   $$(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === (pg === inicio ? "inicio" : h)));
   pg();
 }
@@ -391,11 +425,12 @@ function inicio() {
   const ud = ultimo && bySlug[ultimo.slug];
   const placas = DATA.mapas.filter((m) => m.marca !== "Capa" && m.marca !== "Complementar").length;
   const compl = DATA.mapas.filter((m) => m.marca === "Complementar").length;
+  const vistosV = VIDS.filter((v) => vprog[v.id] && vprog[v.id].visto);
   const emAndamento = docs.filter((d) => pct(d) > 0 && !(prog[d.slug] || {}).concluida);
   $("#content").innerHTML = `
     <div class="hero">
       <div class="hero-avatar">${ICON.cap}</div>
-      <div><h2>${saud()}! <em>${docs.length} materiais</em> para estudar</h2>
+      <div><h2>${saud()}${nome ? ", " + esc(primeiroNome()) : ""}! <em>${docs.length} materiais</em> para estudar</h2>
         <p>${totalPg} páginas · ${placas} placas mapeadas + ${compl} mapas complementares · aula de UEFI vs BIOS Legado</p></div>
       <div class="hero-actions">
         <span class="chip"><i></i>${concl} de ${docs.length} concluídos</span>
@@ -409,6 +444,8 @@ function inicio() {
       ${kpi("c-success", ICON.chip, "Mapas de placas", DATA.mapas.length - 1, `${placas} modelos reais e ${compl} complementares`)}
       ${kpi("c-warning", ICON.check, "Concluídos", `${concl}/${docs.length}`, "marque ao terminar cada material")}
     </div>
+    ${vistosV.length ? `<div class="sec-head"><h3>Vídeos que você já assistiu</h3><button class="btn btn-ghost btn-sm" data-go="perfil">Ver meu progresso</button></div>
+    <div class="vids">${vistosV.slice(0, 4).map(vidCard).join("")}</div>` : ""}
     <div class="grid-2">
       <div class="card"><div class="card-head"><h3>Aula principal</h3><button class="btn btn-ghost btn-sm" data-go="aulas">Ver todas</button></div>
         <div class="card-body">${aulaDestaque()}</div></div>
@@ -513,6 +550,52 @@ function busca() {
 let tBusca;
 $("#topSearch").oninput = (e) => { clearTimeout(tBusca); tBusca = setTimeout(() => { termo = e.target.value; if (location.hash === "#busca") busca(); else ir("busca"); }, 300); };
 
+// ------------------------------------------------ Perfil (nome e progresso, salvos só neste navegador)
+const iniciais = () => (nome.trim()[0] || "").toUpperCase();
+function renderChip() {
+  $("#userChip").innerHTML = nome ? `<span class="avatar">${esc(iniciais())}</span><span class="nm">${esc(primeiroNome())}</span>`
+    : `<span class="avatar">${I('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>')}</span><span class="nm">Identificar-me</span>`;
+}
+function pedirNome() { $("#nomeInput").value = nome; $("#nomeModal").hidden = false; setTimeout(() => $("#nomeInput").focus(), 50); }
+$("#userChip").onclick = () => ir("perfil");
+$("#nomeSkip").onclick = () => { LS.set("trein_nome_skip", true); $("#nomeModal").hidden = true; };
+$("#nomeModal").addEventListener("keydown", (e) => { if (e.key === "Escape") $("#nomeSkip").click(); });
+$("#nomeForm").onsubmit = (e) => {
+  e.preventDefault(); const v = $("#nomeInput").value.trim().replace(/\s+/g, " ").slice(0, 40); if (!v) return;
+  nome = v; LS.set("trein_nome", nome); $("#nomeModal").hidden = true; renderChip();
+  toast(`Bem-vindo(a), ${primeiroNome()}!`);
+  if (["", "#inicio", "#perfil"].includes(location.hash)) rota();
+};
+function perfil() {
+  titulo("Seu <em>progresso</em>", nome ? `Olá, ${nome}! Veja o que você já estudou.` : "Identifique-se para personalizar o site.");
+  const vistos = VIDS.filter((v) => vprog[v.id] && vprog[v.id].visto);
+  const emVid = VIDS.filter((v) => !(vprog[v.id] || {}).visto && (vprog[v.id] || {}).t > 10);
+  const concl = docs.filter((d) => (prog[d.slug] || {}).concluida), andam = docs.filter((d) => pct(d) > 0 && !(prog[d.slug] || {}).concluida);
+  const lidas = docs.reduce((n, d) => n + new Set((prog[d.slug] || { vistas: [] }).vistas).size, 0), totalPg = docs.reduce((n, d) => n + d.paginas, 0);
+  $("#content").innerHTML = `
+    <div class="card perfil-head"><span class="avatar big">${nome ? esc(iniciais()) : ICON.cap}</span>
+      <div class="grow"><h3>${esc(nome || "Visitante")}</h3><p class="muted">Seu nome e seu progresso ficam salvos somente neste navegador. Em outro computador ou celular, o progresso começa do zero.</p></div>
+      <div class="btns"><button class="btn btn-ghost btn-sm" id="trocaNome">${nome ? "Trocar nome" : "Informar meu nome"}</button><button class="btn btn-ghost btn-sm" id="zeraProg">Apagar meu progresso</button></div></div>
+    <div class="kpis">
+      ${kpi("c-primary", ICON.play, "Vídeos assistidos", `${vistos.length}/${VIDS.length}`, emVid.length ? `${emVid.length} em andamento` : "assista e marcamos para você")}
+      ${kpi("c-success", ICON.check, "Aulas e bônus concluídos", `${concl.length}/${docs.length}`, `${andam.length} em andamento`)}
+      ${kpi("c-accent", ICON.pages, "Páginas lidas", lidas, `de ${totalPg} no total`)}
+      ${kpi("c-warning", ICON.book, "Progresso geral", `${totalPg ? Math.round(100 * lidas / totalPg) : 0}%`, "das páginas de aulas e mapas")}
+    </div>
+    <div class="sec-head"><h3>Vídeos que você já assistiu</h3></div>
+    ${vistos.length ? `<div class="vids">${vistos.map(vidCard).join("")}</div>` : `<div class="card empty" style="margin-bottom:18px">Você ainda não assistiu nenhum vídeo. <a href="#videos">Ver vídeo-aulas</a></div>`}
+    ${emVid.length ? `<div class="sec-head"><h3>Vídeos em andamento</h3></div><div class="vids">${emVid.map(vidCard).join("")}</div>` : ""}
+    <div class="sec-head"><h3>Aulas, bônus e mapas</h3></div>
+    <div class="docs">${docs.map(docCard).join("")}</div>`;
+  $("#trocaNome").onclick = pedirNome;
+  $("#zeraProg").onclick = () => {
+    if (!confirm("Apagar o seu progresso neste navegador? (vídeos assistidos, páginas lidas e aulas concluídas)")) return;
+    prog = {}; vprog = {}; ["trein_prog", "trein_videos", "trein_ultimo", "trein_ultimo_video"].forEach((k) => { try { localStorage.removeItem(k); } catch { /* ok */ } });
+    toast("Progresso apagado."); rota();
+  };
+  ligarCards($("#content")); ligarVideos($("#content"));
+}
+
 // ------------------------------------------------ Materiais (PDFs e arquivos)
 // Cadastro em materiais.json (ou pela página admin.html)
 let MATS = [], filtroMat = "";
@@ -599,13 +682,38 @@ function videos() {
   draw();
 }
 
-function embedHtml(v, ini = 0) {
+function embedHtml(v, ini = 0, auto = true) {
   const m = v.m;
   if (m.kind === "arquivo") return `<video id="vEl" controls preload="metadata" playsinline ${v.thumb ? `poster="${esc(v.thumb)}"` : ""} src="${esc(m.src)}"></video>`;
   let src = m.embed;
-  if (ini) src += m.kind === "youtube" ? `&start=${ini}&autoplay=1` : m.kind === "vimeo" ? `#t=${ini}s` : "";
+  if (m.kind === "youtube") src += "&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+  if (ini) src += m.kind === "youtube" ? `&start=${ini}${auto ? "&autoplay=1" : ""}` : m.kind === "vimeo" ? `#t=${ini}s` : "";
   return `<iframe src="${esc(src)}" title="${esc(v.titulo)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
 }
+// YouTube avisa a página (postMessage) quando o vídeo toca e termina: assim o "assistido" é marcado sozinho
+const retomar = (v, p) => (v.m.kind === "youtube" && p.t > 10 && !p.visto ? Math.max(0, Math.floor(p.t) - 3) : 0);
+let ytCtx = null;
+function ligarYT(v, marcar) {
+  ytCtx = null; const f = $("#vFrame iframe"); if (!f || v.m.kind !== "youtube") return;
+  ytCtx = { id: v.id, f, marcar, ult: 0 };
+  const oi = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch { /* sem escuta */ } };
+  f.addEventListener("load", oi); setTimeout(oi, 1500);
+}
+window.addEventListener("message", (e) => {
+  if (!ytCtx || e.source !== ytCtx.f.contentWindow || !/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+  let d = e.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch { return; } }
+  if (!d || typeof d !== "object") return;
+  const p = vp(ytCtx.id); let fim = d.event === "onStateChange" && d.info === 0;
+  if (d.event === "infoDelivery" && d.info) {
+    if (d.info.playerState === 0) fim = true;
+    const t = d.info.currentTime, du = d.info.duration;
+    if (typeof t === "number" && t > 0) {
+      if (Math.abs(t - ytCtx.ult) > 5 && !p.visto) { ytCtx.ult = t; p.t = Math.floor(t); salvarV(); }
+      if (du > 60 && t / du >= 0.9) fim = true;
+    }
+  }
+  if (fim && !p.visto) { p.visto = true; p.t = 0; salvarV(); ytCtx.marcar(); toast("Vídeo marcado como assistido."); }
+});
 function videoPlayer(id) {
   const v = vById[id], p = vp(id), i = VIDS.indexOf(v);
   $$(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === "videos"));
@@ -615,7 +723,7 @@ function videoPlayer(id) {
   const seek = v.m.kind !== "drive";
   const anexos = (Array.isArray(v.materiais) ? v.materiais : []).filter((a) => a && a.url && urlSegura(a.url)).map((a) => ({ nome: a.nome || a.url.split("/").pop(), url: a.url, ext: extDe(a.url) }));
   $("#content").innerHTML = `<div class="player"><div>
-      <div class="card" style="padding:12px"><div class="player-frame" id="vFrame">${embedHtml(v)}</div></div>
+      <div class="card" style="padding:12px"><div class="player-frame" id="vFrame">${embedHtml(v, retomar(v, p), false)}</div></div>
       <div class="card" style="margin-top:16px"><div class="card-head"><h3>${esc(v.titulo)}</h3>
         <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="vVoltar">${ICON.back}Vídeos</button><button class="btn btn-ghost btn-sm" id="vOk"></button></span></div>
         <div class="card-body">${v.descricao ? `<p class="muted" style="margin:0 0 10px">${esc(v.descricao)}</p>` : ""}
@@ -629,13 +737,13 @@ function videoPlayer(id) {
         `<div class="side-vid" data-go="video-${o.id}"><div class="vid-mini">${ICON.play}</div><div><strong>${esc(o.titulo)}</strong>${o.duracao ? `<br><span class="muted">${esc(o.duracao)}</span>` : ""}</div></div>`).join("")}</div></div>` : ""}
     </aside></div>`;
   const marcar = () => { $("#vOk").innerHTML = p.visto ? `${ICON.check}Assistido (desmarcar)` : `${ICON.check}Marcar como assistido`; };
-  marcar();
+  marcar(); ligarYT(v, marcar);
   $("#vOk").onclick = () => { p.visto = !p.visto; salvarV(); marcar(); toast(p.visto ? "Vídeo marcado como assistido." : "Marcação removida."); };
   $("#vVoltar").onclick = () => ir("videos");
   $$("[data-go]").forEach((x) => (x.onclick = () => ir(x.dataset.go)));
   $$(".chap[data-s]").forEach((b) => (b.onclick = () => {
     const s = Number(b.dataset.s), el = $("#vEl");
-    if (el) { el.currentTime = s; el.play().catch(() => {}); } else $("#vFrame").innerHTML = embedHtml(v, s);
+    if (el) { el.currentTime = s; el.play().catch(() => {}); } else { $("#vFrame").innerHTML = embedHtml(v, s); ligarYT(v, marcar); }
   }));
   const el = $("#vEl");
   if (el) { // arquivo próprio: lembra onde a pessoa parou
@@ -740,7 +848,8 @@ fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.
 }).then(([vj, mj]) => {
   prepararVideos(vj && vj.videos);
   prepararMateriais(mj && mj.materiais);
-  rota();
+  renderChip(); rota();
+  if (!nome && !LS.get("trein_nome_skip", false)) pedirNome();
 }).catch(() => { $("#content").innerHTML = '<div class="card empty">Não foi possível carregar a lista de aulas. Recarregue a página.</div>'; });
 })();
 </script>
