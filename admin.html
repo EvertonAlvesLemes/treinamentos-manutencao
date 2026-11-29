@@ -414,7 +414,7 @@ async function acaoM(a, i) {
 
 // ============================================================ MÉTRICAS
 const X = { coleta: "", cfgSha: null, eventos: [], carregado: false };
-const ROTULO = { visita: "Acessou o site", pagina: "Leu página", video_aberto: "Abriu vídeo", video_marco: "Assistiu", video_concluido: "Concluiu vídeo", aula_concluida: "Concluiu aula", material: "Abriu material", busca: "Buscou" };
+const ROTULO = { visita: "Acessou o site", pagina: "Leu página", video_aberto: "Abriu vídeo", video_marco: "Assistiu", video_concluido: "Concluiu vídeo", aula_concluida: "Concluiu aula", material: "Abriu material", busca: "Buscou", avaliacao: "Fez avaliação", certificado: "Emitiu certificado" };
 const COLETA_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 const norm = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
 const dt = (d) => d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });

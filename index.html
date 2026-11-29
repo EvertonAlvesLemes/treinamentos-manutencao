@@ -189,6 +189,8 @@ a.side-btn { text-decoration: none; }
 .res strong { font-size: 13.5px; }
 .res p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 .res mark { background: #fff0a8; color: #16263a; border-radius: 3px; padding: 0 2px; }
+.mat-res-link { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+.mat-res .btn { flex-shrink: 0; }
 .empty { padding: 40px; text-align: center; color: var(--muted); }
 
 /* vídeos */
@@ -236,11 +238,38 @@ a.side-btn { text-decoration: none; }
 .modal-card input { width: 100%; font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; outline: none; }
 .modal-card input:focus { border-color: var(--primary-2); box-shadow: 0 0 0 4px var(--primary-soft); }
 .modal-card .row { display: flex; gap: 10px; margin-top: 16px; justify-content: flex-end; flex-wrap: wrap; }
+.quiz-card { width: min(820px, 100%); max-height: calc(100vh - 32px); overflow: auto; }
+.quiz-q { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+.quiz-q legend { padding: 0 6px; font-weight: 650; line-height: 1.4; }
+.quiz-option { display: flex; align-items: flex-start; gap: 9px; padding: 6px 4px; cursor: pointer; line-height: 1.4; }
+.quiz-option input { width: auto; margin: 2px 0 0; accent-color: var(--primary); }
+.quiz-result { border-radius: 12px; padding: 12px 14px; margin-top: 12px; background: var(--success-soft); color: var(--success); font-weight: 650; }
+.quiz-result.fail { background: var(--warning-soft); color: var(--warning); }
+.evaluation-list { display: flex; flex-direction: column; }
+.evaluation-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--border); }
+.evaluation-row:first-child { border-top: 0; }
+.evaluation-row .grow { flex: 1; min-width: 0; }
+.evaluation-row strong { display: block; font-size: 13px; }
+.evaluation-row span { color: var(--muted); font-size: 12px; }
+.certificate { padding: 30px; text-align: center; border: 2px solid var(--primary); margin-bottom: 18px; }
+.certificate h2 { color: var(--primary); font-family: var(--font-display); font-size: 30px; margin: 8px 0; }
+.certificate-name { font-family: var(--font-display); font-size: 26px; font-weight: 700; margin: 22px 0; }
+.certificate p { color: var(--muted); line-height: 1.6; }
+@media print {
+  body.print-certificado { display: block; background: #fff; color: #16263a; }
+  body.print-certificado > * { visibility: hidden !important; }
+  body.print-certificado #certificado, body.print-certificado #certificado * { visibility: visible !important; }
+  body.print-certificado #certificado { position: fixed; inset: 0; width: 100%; min-height: 100vh; margin: 0; border: 5px double #0b62b3; box-shadow: none; background: #fff; display: flex; flex-direction: column; justify-content: center; }
+  body.print-certificado #certificado .btn { display: none; }
+}
 
 /* materiais */
 .mats { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .mat { display: flex; gap: 14px; align-items: center; padding: 14px 16px; text-decoration: none; color: inherit; transition: transform .2s, box-shadow .2s; }
 .mat:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(11,60,110,.14); }
+.mat-entry { display: flex; flex-direction: column; overflow: hidden; }
+.mat-entry .mat { flex: 1; }
+.mat-entry .mat-assess { align-self: flex-end; margin: 0 14px 14px; }
 .mat-ico { width: 48px; height: 56px; border-radius: 10px; background: var(--hero); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex-shrink: 0; letter-spacing: .02em; }
 .mat .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .mat strong { font-size: 14px; line-height: 1.3; }
@@ -251,6 +280,10 @@ a.res { text-decoration: none; color: inherit; }
 .anexo-link { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 10px; text-decoration: none; color: var(--text); font-size: 13px; }
 .anexo-link:hover { background: var(--primary-soft); }
 .anexo-link .mat-ico { width: 34px; height: 40px; font-size: 10px; border-radius: 8px; }
+.anexo-row { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--border); }
+.anexo-row:first-child { border-top: 0; }
+.anexo-row .anexo-link { flex: 1; min-width: 0; }
+.anexo-row .btn { flex-shrink: 0; }
 
 /* leitor */
 .viewer { display: grid; grid-template-columns: 150px 1fr; gap: 16px; height: calc(100vh - 140px); min-height: 460px; }
@@ -336,6 +369,15 @@ a.res { text-decoration: none; color: inherit; }
     <div class="row"><button type="button" class="btn btn-ghost" id="nomeSkip">Agora não</button><button type="submit" class="btn btn-primary">Continuar</button></div>
   </form>
 </div>
+<div class="modal" id="avaliacaoModal" hidden role="dialog" aria-modal="true" aria-labelledby="avaliacaoTit">
+  <form class="card modal-card quiz-card" id="avaliacaoForm">
+    <h2 id="avaliacaoTit">Avaliação</h2>
+    <p id="avaliacaoDesc">Responda às 10 questões. A nota mínima para aprovação é 7/10.</p>
+    <div id="avaliacaoQuestions"></div>
+    <div id="avaliacaoResultado" aria-live="polite"></div>
+    <div class="row"><button type="button" class="btn btn-ghost" id="avaliacaoSair">Fechar</button><button type="submit" class="btn btn-primary" id="avaliacaoEnviar">Enviar respostas</button></div>
+  </form>
+</div>
 
 <script>
 (() => {
@@ -384,6 +426,16 @@ let prog = LS.get("trein_prog", {});
 const pr = (slug) => (prog[slug] = prog[slug] || { vistas: [], ultima: 1, concluida: false });
 const salvarProg = () => LS.set("trein_prog", prog);
 const pct = (d) => { const p = prog[d.slug]; if (!p) return 0; if (p.concluida) return 100; return Math.round(100 * new Set(p.vistas).size / d.paginas); };
+let avaliacoes = LS.get("trein_avaliacoes", {});
+if (!avaliacoes || typeof avaliacoes !== "object" || Array.isArray(avaliacoes)) avaliacoes = {};
+if (!avaliacoes.units || typeof avaliacoes.units !== "object" || Array.isArray(avaliacoes.units)) avaliacoes.units = {};
+if (!avaliacoes.final || typeof avaliacoes.final !== "object" || Array.isArray(avaliacoes.final)) avaliacoes.final = { passou: false, nota: 0, tentativas: 0, data: "" };
+const salvarAvaliacoes = () => LS.set("trein_avaliacoes", avaliacoes);
+const unitPassou = (chave) => !!(avaliacoes.units[chave] && avaliacoes.units[chave].passou);
+function sincronizarProgressoAulas() {
+  docs.forEach((d) => { pr(d.slug).concluida = unitPassou("aula:" + d.slug); });
+  salvarProg();
+}
 
 let DATA = null, docs = [], bySlug = {};
 const TIPO = { aula: "Aula", bonus: "Bônus", mapas: "Mapas" };
@@ -559,6 +611,7 @@ function busca() {
       <img src="${thImg(r.d.slug, r.p)}" alt=""><div><strong>${esc(r.d.num)} · ${esc(r.d.titulo)} · página ${r.p}</strong><p>${r.trecho}</p></div></div>`).join("")
       || (t.length >= 2 ? `<div class="empty">Nada encontrado. Tente outro termo, como o código da placa (LA-8241P), o sinal (VCORE, ALW) ou o sintoma ("não liga").</div>` : "")}</div></div>`;
   $$("[data-go]").forEach((x) => (x.onclick = () => ir(x.dataset.go)));
+  ligarBotoesAvaliacao($("#content"));
   if (t.length >= 3) { clearTimeout(tTrackBusca); tTrackBusca = setTimeout(() => track("busca", termo.trim().toLowerCase(), "", true), 1500); }
 }
 let tTrackBusca, tBusca;
@@ -580,6 +633,35 @@ $("#nomeForm").onsubmit = (e) => {
   toast(`Bem-vindo(a), ${primeiroNome()}!`);
   if (["", "#inicio", "#perfil"].includes(location.hash)) rota();
 };
+const dataBr = (valor) => { const d = new Date(valor); return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("pt-BR"); };
+function blocoAvaliacoes() {
+  const unidades = unidadesAvaliaveis(), aprovadas = unidades.filter((u) => unitPassou(u.chave)).length;
+  const finalElegivel = todosAprovados(), finalPassou = finalElegivel && avaliacoes.final.passou;
+  const registroFinal = avaliacoes.final || {};
+  const linhas = unidades.map((u) => {
+    const r = avaliacoes.units[u.chave] || {};
+    const estado = r.passou ? `Aprovado · ${r.nota}/10 · ${dataBr(r.data)}` : r.tentativas ? `Reprovado · ${r.nota}/10 · ${dataBr(r.data)}` : "Pendente";
+    return `<div class="evaluation-row"><div class="grow"><strong>${esc(u.tipo)} · ${esc(u.titulo)}</strong><span>${esc(estado)}</span></div>
+      <span class="tag">${r.passou ? "Aprovado" : r.tentativas ? "Refazer na unidade" : "Pendente"}</span></div>`;
+  }).join("");
+  const certificado = finalPassou ? `<div class="card certificate" id="certificado">
+    <span class="tag">CERTIFICADO DE CONCLUSÃO</span><h2>Treinamento concluído</h2>
+    <p>Certificamos que</p><div class="certificate-name">${esc(nome || "Visitante")}</div>
+    <p>foi aprovado(a) em todas as unidades e na prova final da Central de Treinamentos de Manutenção.</p>
+    <p>Nota da prova final: <strong>${Number(registroFinal.nota)}/10</strong> · Emitido em ${esc(dataBr(registroFinal.data))}</p>
+    <button type="button" class="btn btn-primary" id="imprimirCertificado">Imprimir/Salvar PDF</button></div>` : "";
+  const provaFinal = finalPassou ? "" : finalElegivel
+    ? `<button type="button" class="btn btn-primary" id="provaFinal">${ICON.cap}${registroFinal.tentativas ? "Refazer prova final" : "Fazer prova final"}</button>`
+    : `<p class="muted" style="margin:10px 0">A prova final ficará disponível depois que todas as unidades forem aprovadas (${aprovadas}/${unidades.length}).</p>`;
+  return `<div class="sec-head"><h3>Avaliações e certificado</h3></div>
+    <div class="card" style="padding:10px 20px 18px;margin-bottom:18px">
+      <p class="muted">Cada unidade exige nota mínima 7/10. As tentativas e notas ficam salvas somente neste navegador.</p>
+      <div class="evaluation-list">${linhas || `<p class="muted">Nenhuma unidade publicada no momento.</p>`}</div>
+      <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:8px"><strong>Prova final</strong>
+        <p class="muted" style="margin:4px 0 10px">${registroFinal.tentativas ? `${registroFinal.passou ? "Aprovado" : "Última tentativa"} · ${registroFinal.nota}/10 · ${esc(dataBr(registroFinal.data))}` : "Ainda não realizada."}</p>
+        ${provaFinal}</div>
+    </div>${certificado}`;
+}
 function perfil() {
   titulo("Seu <em>progresso</em>", nome ? `Olá, ${nome}! Veja o que você já estudou.` : "Identifique-se para personalizar o site.");
   const vistos = VIDS.filter((v) => vprog[v.id] && vprog[v.id].visto);
@@ -588,7 +670,7 @@ function perfil() {
   const lidas = docs.reduce((n, d) => n + new Set((prog[d.slug] || { vistas: [] }).vistas).size, 0), totalPg = docs.reduce((n, d) => n + d.paginas, 0);
   $("#content").innerHTML = `
     <div class="card perfil-head"><span class="avatar big">${nome ? esc(iniciais()) : ICON.cap}</span>
-      <div class="grow"><h3>${esc(nome || "Visitante")}</h3><p class="muted">Seu nome e seu progresso ficam salvos somente neste navegador. Em outro computador ou celular, o progresso começa do zero.${COLETA ? " Seu acesso (nome, vídeos, aulas e materiais abertos) também é registrado para o acompanhamento do treinamento." : ""}</p></div>
+      <div class="grow"><h3>${esc(nome || "Visitante")}</h3><p class="muted">Seu nome e seu progresso ficam salvos somente neste navegador. Em outro computador ou celular, o progresso começa do zero.${COLETA ? " Seu acesso (nome, vídeos, aulas, materiais, avaliações e certificados) também é registrado para o acompanhamento do treinamento." : ""}</p></div>
       <div class="btns"><button class="btn btn-ghost btn-sm" id="trocaNome">${nome ? "Trocar nome" : "Informar meu nome"}</button><button class="btn btn-ghost btn-sm" id="zeraProg">Apagar meu progresso</button></div></div>
     <div class="kpis">
       ${kpi("c-primary", ICON.play, "Vídeos assistidos", `${vistos.length}/${VIDS.length}`, emVid.length ? `${emVid.length} em andamento` : "assista e marcamos para você")}
@@ -600,14 +682,18 @@ function perfil() {
     ${vistos.length ? `<div class="vids">${vistos.map(vidCard).join("")}</div>` : `<div class="card empty" style="margin-bottom:18px">Você ainda não assistiu nenhum vídeo. <a href="#videos">Ver vídeo-aulas</a></div>`}
     ${emVid.length ? `<div class="sec-head"><h3>Vídeos em andamento</h3></div><div class="vids">${emVid.map(vidCard).join("")}</div>` : ""}
     <div class="sec-head"><h3>Aulas, bônus e mapas</h3></div>
-    <div class="docs">${docs.map(docCard).join("")}</div>`;
+    <div class="docs">${docs.map(docCard).join("")}</div>
+    ${blocoAvaliacoes()}`;
   $("#trocaNome").onclick = pedirNome;
   $("#zeraProg").onclick = () => {
-    if (!confirm("Apagar o seu progresso neste navegador? (vídeos assistidos, páginas lidas e aulas concluídas)")) return;
-    prog = {}; vprog = {}; ["trein_prog", "trein_videos", "trein_ultimo", "trein_ultimo_video"].forEach((k) => { try { localStorage.removeItem(k); } catch { /* ok */ } });
+    if (!confirm("Apagar todo o seu progresso neste navegador? (vídeos, páginas, avaliações e certificado)")) return;
+    prog = {}; vprog = {}; avaliacoes = { units: {}, final: { passou: false, nota: 0, tentativas: 0, data: "" } };
+    ["trein_prog", "trein_videos", "trein_avaliacoes", "trein_ultimo", "trein_ultimo_video"].forEach((k) => { try { localStorage.removeItem(k); } catch { /* ok */ } });
     toast("Progresso apagado."); rota();
   };
   ligarCards($("#content")); ligarVideos($("#content"));
+  if ($("#provaFinal")) $("#provaFinal").onclick = () => abrirAvaliacao("final", true);
+  if ($("#imprimirCertificado")) $("#imprimirCertificado").onclick = imprimirCertificado;
 }
 
 // ------------------------------------------------ Materiais (PDFs e arquivos)
@@ -623,19 +709,22 @@ function prepararMateriais(lista) {
     .map((m) => ({ ...m, tags: m.tags || [], ext: String(m.ext || extDe(m.url) || "link").toLowerCase() }));
 }
 const matLink = (m) => `href="${esc(m.url)}" target="_blank" rel="noopener"${m.ext !== "pdf" && !/^https:/.test(m.url) ? " download" : ""}`;
-const matCard = (m) => `<a class="card mat" data-mat="${esc(m.titulo)}" ${matLink(m)} aria-label="Abrir ${esc(m.titulo)}"><span class="mat-ico">${esc(rotulo(m.ext))}</span>
+const materialKey = (m) => "material:" + String(m.url || m.titulo).trim();
+const matCard = (m) => `<div class="card mat-entry"><a class="mat" data-mat="${esc(m.titulo)}" ${matLink(m)} aria-label="Abrir ${esc(m.titulo)}"><span class="mat-ico">${esc(rotulo(m.ext))}</span>
   <div class="grow"><strong>${esc(m.titulo)}</strong>${m.descricao ? `<p>${esc(m.descricao)}</p>` : ""}
     ${m.tags.length ? `<div class="tags">${m.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
-    <span class="meta">${[rotulo(m.ext), tamStr(m.tamanho)].filter(Boolean).join(" · ")}</span></div><span class="mat-dl">${ICON.dl}</span></a>`;
-const resMat = (m) => `<a class="res" data-mat="${esc(m.titulo)}" ${matLink(m)}><div class="mat-ico" style="width:44px;height:52px;font-size:11px">${esc(rotulo(m.ext))}</div>
-  <div><strong>Material · ${esc(m.titulo)}</strong><p>${esc((m.descricao || "").slice(0, 140))}</p></div></a>`;
+    <span class="meta">${[rotulo(m.ext), tamStr(m.tamanho)].filter(Boolean).join(" · ")}</span></div><span class="mat-dl">${ICON.dl}</span></a>
+  <button type="button" class="btn btn-ghost btn-sm mat-assess" data-assess="${esc(materialKey(m))}">${botaoAvaliacao(materialKey(m))}</button></div>`;
+const resMat = (m) => `<div class="res mat-res"><a class="mat-res-link" data-mat="${esc(m.titulo)}" ${matLink(m)}><div class="mat-ico" style="width:44px;height:52px;font-size:11px">${esc(rotulo(m.ext))}</div>
+  <div><strong>Material · ${esc(m.titulo)}</strong><p>${esc((m.descricao || "").slice(0, 140))}</p></div></a>
+  <button type="button" class="btn btn-ghost btn-sm" data-assess="${esc(materialKey(m))}">${botaoAvaliacao(materialKey(m))}</button></div>`;
 function materiais() {
   titulo("Materiais de <em>apoio</em>", "PDFs, apostilas e arquivos das aulas para consultar e baixar");
   if (!MATS.length) { $("#content").innerHTML = `<div class="card empty">Os materiais serão publicados aqui em breve.</div>`; return; }
   const tags = [...new Set(MATS.flatMap((m) => m.tags))];
   $("#content").innerHTML = `${tags.length ? `<div class="chips" id="mtags"><button class="${!filtroMat ? "on" : ""}" data-t="">Todos<span>${MATS.length}</span></button>${tags.map((t) =>
     `<button class="${filtroMat === t ? "on" : ""}" data-t="${esc(t)}">${esc(t)}<span>${MATS.filter((m) => m.tags.includes(t)).length}</span></button>`).join("")}</div>` : ""}<div class="mats" id="mgrid"></div>`;
-  const draw = () => { $("#mgrid").innerHTML = MATS.filter((m) => !filtroMat || m.tags.includes(filtroMat)).map(matCard).join(""); };
+  const draw = () => { $("#mgrid").innerHTML = MATS.filter((m) => !filtroMat || m.tags.includes(filtroMat)).map(matCard).join(""); ligarBotoesAvaliacao($("#mgrid")); };
   $$("#mtags button").forEach((b) => (b.onclick = () => { filtroMat = b.dataset.t; $$("#mtags button").forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
   draw();
 }
@@ -696,6 +785,139 @@ function videos() {
   draw();
 }
 
+// ------------------------------------------------ Avaliações e certificado
+const QUESTOES = [
+  { q: "Qual afirmação diferencia corretamente UEFI de BIOS legado?", op: ["UEFI é um tipo de memória RAM, enquanto BIOS é um formato de disco.", "UEFI é uma interface moderna de inicialização e costuma trabalhar com GPT; o modo legado usa a compatibilidade BIOS e frequentemente MBR.", "BIOS legado só funciona em SSD e UEFI só funciona em HD.", "UEFI e BIOS legado são nomes diferentes para o mesmo modo, sem impacto na inicialização."], a: 1 },
+  { q: "Como verificar com segurança o modo de inicialização do Windows usando msinfo32 e bcdedit?", op: ["Executar bcdedit para apagar todas as entradas e então abrir msinfo32.", "Usar msinfo32 para formatar o disco e bcdedit para instalar drivers.", "Usar msinfo32 para consultar o Modo da BIOS e bcdedit para inspecionar a configuração de inicialização, sem alterar valores às cegas.", "Usar apenas o Gerenciador de Tarefas; esses comandos não mostram informações de inicialização."], a: 2 },
+  { q: "Qual procedimento é adequado para segurança na bancada antes de abrir um notebook?", op: ["Manter o carregador conectado para evitar qualquer descarga.", "Tocar nos componentes diretamente para descarregar a eletricidade estática.", "Retirar componentes com o equipamento ligado para observar o comportamento.", "Desligar e desconectar a alimentação, seguir o procedimento seguro para a bateria e controlar descarga eletrostática."], a: 3 },
+  { q: "Qual regra básica vale ao usar o multímetro para tensão, corrente e continuidade?", op: ["Tensão é medida em série; corrente, em paralelo; continuidade, com o circuito ligado.", "Tensão é medida em paralelo; corrente, em série; continuidade é verificada com o circuito desenergizado.", "As três medições são feitas sempre em paralelo e com a mesma escala.", "Continuidade serve para medir tensão e deve ser usada com o notebook ligado."], a: 1 },
+  { q: "Para que servem os mapas de placa durante um diagnóstico?", op: ["Substituem todas as medições e garantem qual componente está defeituoso.", "São usados somente para identificar o modelo comercial do notebook.", "Ajudam a localizar sinais, componentes e pontos de teste, orientando medições que ainda precisam ser confirmadas na placa.", "Indicam que qualquer ponto marcado deve receber tensão diretamente."], a: 2 },
+  { q: "Qual é a melhor forma de isolar hipóteses ao investigar uma falha?", op: ["Trocar vários componentes ao mesmo tempo até o equipamento voltar a funcionar.", "Repetir sempre a primeira medição, mesmo quando ela não diferencia as causas.", "Ignorar os sintomas e substituir a placa inteira como primeiro passo.", "Testar uma hipótese por vez, registrar resultados e escolher a próxima verificação com base nas evidências."], a: 3 },
+  { q: "Qual alternativa descreve corretamente vídeo não listado, Google Drive e capítulos no site?", op: ["Um vídeo não listado no YouTube pode ser acessado por quem recebe o link; um arquivo no Drive também depende do compartilhamento configurado, e os capítulos podem ser cadastrados no site.", "Vídeo não listado fica privado até para quem recebe o link; Drive e YouTube criam automaticamente capítulos no site.", "Todo vídeo no Drive é público, enquanto vídeo não listado não pode ser incorporado.", "Capítulos só funcionam em arquivos .mp4 enviados ao repositório."], a: 0 },
+  { q: "Qual limite deve ser considerado ao enviar um vídeo .mp4 diretamente pelo site e ao armazená-lo no GitHub?", op: ["O upload pela administração aceita 100 MB e o GitHub permite 500 MB por arquivo.", "A administração aceita uploads de até 50 MB; no GitHub há limite de 100 MB por arquivo, então vídeos maiores devem ser hospedados em outro serviço.", "O site aceita vídeos sem limite porque o repositório é estático.", "O limite de 50 MB vale apenas para imagens; vídeos podem ter qualquer tamanho."], a: 1 },
+  { q: "Como funciona o progresso pessoal do site sem servidor?", op: ["Fica salvo em uma conta central e aparece automaticamente em qualquer computador.", "É enviado ao GitHub sempre que uma página é aberta.", "Depende de instalar um aplicativo para sincronizar os dados.", "Ele fica salvo no localStorage deste navegador; não é sincronizado automaticamente com outros aparelhos."], a: 3 },
+  { q: "Como as métricas de uso podem ser enviadas e consultadas?", op: ["O endereço autorizado em config.json envia eventos ao Apps Script; isso é separado do progresso individual salvo no localStorage.", "As métricas são gravadas em videos.json e sincronizadas com o progresso local.", "O Apps Script substitui o localStorage e sincroniza todas as páginas lidas.", "Basta inserir qualquer URL em config.json; o site enviará dados a qualquer endereço."], a: 0 },
+];
+let avaliacaoAtual = null;
+function unidadesAvaliaveis() {
+  const materiais = [
+    ...MATS.map((m) => ({ url: m.url, titulo: m.titulo })),
+    ...VIDS.flatMap((v) => (Array.isArray(v.materiais) ? v.materiais : [])
+      .filter((m) => m && urlSegura(m.url))
+      .map((m) => ({ url: m.url, titulo: m.nome || m.url.split("/").pop() }))),
+  ];
+  const materiaisUnicos = new Map();
+  materiais.forEach((m) => { const chave = materialKey(m); if (!materiaisUnicos.has(chave)) materiaisUnicos.set(chave, m); });
+  return [
+    ...docs.map((d) => ({ chave: "aula:" + d.slug, titulo: d.titulo, tipo: TIPO[d.tipo] || "Material" })),
+    ...VIDS.map((v) => ({ chave: "video:" + v.id, titulo: v.titulo, tipo: "Vídeo" })),
+    ...[...materiaisUnicos.entries()].map(([chave, m]) => ({ chave, titulo: m.titulo, tipo: "Material" })),
+  ];
+}
+const botaoAvaliacao = (chave) => unitPassou(chave) ? `${ICON.check}Aprovado`
+  : `${ICON.check}${avaliacoes.units[chave] && avaliacoes.units[chave].tentativas ? "Refazer avaliação" : "Concluir e fazer avaliação"}`;
+function ligarBotoesAvaliacao(el) {
+  $$("[data-assess]", el).forEach((b) => {
+    b.disabled = unitPassou(b.dataset.assess);
+    b.onclick = () => abrirAvaliacao(b.dataset.assess);
+  });
+}
+function todosAprovados() {
+  const unidades = unidadesAvaliaveis();
+  return unidades.length > 0 && unidades.every((u) => unitPassou(u.chave));
+}
+function abrirAvaliacao(chave, final = false) {
+  if (final && !todosAprovados()) return;
+  avaliacaoAtual = { chave, final };
+  $("#avaliacaoTit").textContent = final ? "Prova final" : "Avaliação da unidade";
+  $("#avaliacaoDesc").textContent = "São 10 questões objetivas. Você precisa acertar pelo menos 7 para ser aprovado(a).";
+  $("#avaliacaoQuestions").innerHTML = QUESTOES.map((q, i) => `<fieldset class="quiz-q"><legend>${i + 1}. ${esc(q.q)}</legend>
+    ${q.op.map((op, j) => `<label class="quiz-option"><input type="radio" name="q${i}" value="${j}"><span>${esc(op)}</span></label>`).join("")}</fieldset>`).join("");
+  $("#avaliacaoResultado").textContent = "";
+  $("#avaliacaoResultado").className = "";
+  $("#avaliacaoEnviar").disabled = false;
+  $("#avaliacaoEnviar").textContent = "Enviar respostas";
+  $("#avaliacaoModal").hidden = false;
+  const primeiro = $("#avaliacaoQuestions input");
+  if (primeiro) primeiro.focus();
+}
+function fecharAvaliacao() {
+  $("#avaliacaoModal").hidden = true;
+  avaliacaoAtual = null;
+  const h = location.hash.slice(1);
+  const m = /^ler-([a-z0-9-]+?)-(\d+)$/.exec(h);
+  const mv = /^video-([a-z0-9-]+)$/.exec(h);
+  if (h === "perfil") perfil();
+  else if (m && bySlug[m[1]]) leitor(m[1], Number(m[2]));
+  else if (mv && vById[mv[1]]) atualizarBotaoVideo(vById[mv[1]]);
+}
+$("#avaliacaoSair").onclick = fecharAvaliacao;
+$("#avaliacaoModal").addEventListener("keydown", (e) => { if (e.key === "Escape") fecharAvaliacao(); });
+$("#avaliacaoForm").onsubmit = (e) => {
+  e.preventDefault();
+  if (!avaliacaoAtual) return;
+  const respostas = QUESTOES.map((_, i) => {
+    const marcada = $(`#avaliacaoQuestions input[name="q${i}"]:checked`);
+    return marcada ? Number(marcada.value) : -1;
+  });
+  if (respostas.some((r) => r < 0)) {
+    $("#avaliacaoResultado").className = "quiz-result fail";
+    $("#avaliacaoResultado").textContent = "Responda às 10 questões antes de enviar.";
+    return;
+  }
+  const nota = respostas.reduce((n, r, i) => n + (r === QUESTOES[i].a ? 1 : 0), 0);
+  const passou = nota >= 7, data = new Date().toISOString();
+  const { chave, final } = avaliacaoAtual;
+  const anterior = final ? avaliacoes.final : (avaliacoes.units[chave] || {});
+  const registro = { passou, nota, tentativas: (Number(anterior.tentativas) || 0) + 1, data };
+  if (final) {
+    avaliacoes.final = registro;
+    if (passou) track("certificado", nome || "Visitante", data);
+  } else {
+    avaliacoes.units[chave] = registro;
+    if (chave.startsWith("aula:")) {
+      const slug = chave.slice(5), p = pr(slug);
+      p.concluida = passou;
+      if (passou) track("aula_concluida", (bySlug[slug] || {}).titulo || slug);
+      else { p.vistas = []; p.ultima = 1; LS.set("trein_ultimo", { slug, p: 1 }); }
+      salvarProg();
+    } else if (chave.startsWith("video:")) {
+      const id = chave.slice(6), p = vp(id), v = vById[id];
+      const jaVisto = p.visto;
+      p.visto = passou; p.t = 0; salvarV();
+      if (passou && v && !jaVisto) track("video_concluido", v.titulo, "avaliação", true);
+    }
+  }
+  salvarAvaliacoes();
+  track("avaliacao", final ? "Prova final" : (unidadesAvaliaveis().find((u) => u.chave === chave) || {}).titulo || chave, nota + "/10");
+  $("#avaliacaoResultado").className = "quiz-result" + (passou ? "" : " fail");
+  $("#avaliacaoResultado").textContent = passou
+    ? `Aprovado(a): ${nota}/10. ${final ? "Seu certificado está disponível no perfil." : "Esta unidade foi aprovada."}`
+    : `Não aprovado(a): ${nota}/10. A nota mínima é 7/10.${final ? " Suas unidades aprovadas foram preservadas." : " O progresso desta unidade foi reiniciado; os demais continuam salvos."}`;
+  $("#avaliacaoEnviar").disabled = true;
+  $("#avaliacaoEnviar").textContent = "Resultado registrado";
+};
+function atualizarBotaoVideo(v) {
+  const b = $("#vOk");
+  if (!b) return;
+  const ok = unitPassou("video:" + v.id), p = vp(v.id);
+  b.innerHTML = ok ? `${ICON.check}Aprovado` : p.visto ? `${ICON.check}Assistido · Fazer avaliação` : `${ICON.check}Marcar como assistido e avaliar`;
+  b.disabled = ok;
+}
+function concluirVideo(v, modo, marcar) {
+  const p = vp(v.id);
+  if (unitPassou("video:" + v.id)) return;
+  p.visto = true; p.t = 0; salvarV();
+  track("video_concluido", v.titulo, modo, true);
+  if (marcar) marcar();
+  abrirAvaliacao("video:" + v.id);
+}
+function imprimirCertificado() {
+  document.body.classList.add("print-certificado");
+  window.addEventListener("afterprint", () => document.body.classList.remove("print-certificado"), { once: true });
+  window.print();
+}
+
 function embedHtml(v, ini = 0, auto = true) {
   const m = v.m;
   if (m.kind === "arquivo") return `<video id="vEl" controls preload="metadata" playsinline ${v.thumb ? `poster="${esc(v.thumb)}"` : ""} src="${esc(m.src)}"></video>`;
@@ -726,7 +948,7 @@ window.addEventListener("message", (e) => {
       if (du > 60) { const pc = (100 * t) / du; [25, 50, 75].forEach((m) => { if (pc >= m) track("video_marco", ytCtx.titulo, m + "%", true); }); if (pc >= 90) fim = true; }
     }
   }
-  if (fim && !p.visto) { p.visto = true; p.t = 0; track("video_concluido", ytCtx.titulo, "auto", true); salvarV(); ytCtx.marcar(); toast("Vídeo marcado como assistido."); }
+  if (fim && !p.visto) { const v = vById[ytCtx.id]; if (v) { toast("Vídeo marcado como assistido. Responda à avaliação para concluir."); concluirVideo(v, "auto", ytCtx.marcar); } }
 });
 function videoPlayer(id) {
   const v = vById[id], p = vp(id), i = VIDS.indexOf(v);
@@ -747,13 +969,19 @@ function videoPlayer(id) {
       ${v.capitulos.length ? `<div class="card"><div class="card-head"><h3>Capítulos</h3></div><div class="card-body">${v.capitulos.map((c) =>
         `<button class="chap" data-s="${c.s}" ${seek ? "" : "disabled"}><b>${esc(c.t)}</b><span>${esc(c.titulo)}</span></button>`).join("")}</div></div>` : ""}
       ${anexos.length ? `<div class="card"><div class="card-head"><h3>Materiais da aula</h3></div><div class="card-body">${anexos.map((a) =>
-        `<a class="anexo-link" data-mat="${esc(a.nome)}" ${matLink(a)}><span class="mat-ico">${esc(rotulo(a.ext))}</span><span>${esc(a.nome)}</span></a>`).join("")}</div></div>` : ""}
+        `<div class="anexo-row"><a class="anexo-link" data-mat="${esc(a.nome)}" ${matLink(a)}><span class="mat-ico">${esc(rotulo(a.ext))}</span><span>${esc(a.nome)}</span></a>
+          <button type="button" class="btn btn-ghost btn-sm" data-assess="${esc(materialKey(a))}">${botaoAvaliacao(materialKey(a))}</button></div>`).join("")}</div></div>` : ""}
       ${outros.length ? `<div class="card"><div class="card-head"><h3>Outros vídeos</h3></div><div class="card-body">${outros.slice(0, 8).map((o) =>
         `<div class="side-vid" data-go="video-${o.id}"><div class="vid-mini">${ICON.play}</div><div><strong>${esc(o.titulo)}</strong>${o.duracao ? `<br><span class="muted">${esc(o.duracao)}</span>` : ""}</div></div>`).join("")}</div></div>` : ""}
     </aside></div>`;
-  const marcar = () => { $("#vOk").innerHTML = p.visto ? `${ICON.check}Assistido (desmarcar)` : `${ICON.check}Marcar como assistido`; };
+  const marcar = () => atualizarBotaoVideo(v);
   marcar(); ligarYT(v, marcar);
-  $("#vOk").onclick = () => { p.visto = !p.visto; if (p.visto) track("video_concluido", v.titulo, "manual", true); salvarV(); marcar(); toast(p.visto ? "Vídeo marcado como assistido." : "Marcação removida."); };
+  ligarBotoesAvaliacao($("#content"));
+  $("#vOk").onclick = () => {
+    if (unitPassou("video:" + v.id)) return;
+    if (p.visto) abrirAvaliacao("video:" + v.id);
+    else { toast("Vídeo marcado como assistido. Responda à avaliação para concluir."); concluirVideo(v, "manual", marcar); }
+  };
   $("#vVoltar").onclick = () => ir("videos");
   $$("[data-go]").forEach((x) => (x.onclick = () => ir(x.dataset.go)));
   $$(".chap[data-s]").forEach((b) => (b.onclick = () => {
@@ -768,7 +996,7 @@ function videoPlayer(id) {
       if (Math.abs(el.currentTime - ult) > 5) { ult = el.currentTime; p.t = Math.floor(ult); salvarV(); }
       if (el.duration > 60) { const pc = (100 * el.currentTime) / el.duration; [25, 50, 75].forEach((m) => { if (pc >= m) track("video_marco", v.titulo, m + "%", true); }); }
     });
-    el.addEventListener("ended", () => { p.visto = true; p.t = 0; track("video_concluido", v.titulo, "auto", true); salvarV(); marcar(); });
+    el.addEventListener("ended", () => { if (!p.visto) { toast("Vídeo marcado como assistido. Responda à avaliação para concluir."); concluirVideo(v, "auto", marcar); } });
   }
 }
 
@@ -829,8 +1057,10 @@ function leitor(slug, n) {
   const atual = $(`#rail button[data-p="${n}"]`); if (atual) atual.scrollIntoView({ block: "nearest" });
   $("#stFoot").textContent = `${vis.size} de ${d.paginas} páginas abertas · use as setas ← → do teclado para trocar de página`;
   const cb = $("#conclBtn");
-  cb.innerHTML = p.concluida ? `${ICON.check}Concluída (desmarcar)` : `${ICON.check}Marcar como concluída`;
-  cb.onclick = () => { p.concluida = !p.concluida; if (p.concluida) track("aula_concluida", d.titulo); salvarProg(); leitor(slug, n); toast(p.concluida ? "Material marcado como concluído." : "Marcação removida."); };
+  const chaveAula = "aula:" + slug, aprovada = unitPassou(chaveAula);
+  cb.innerHTML = aprovada ? `${ICON.check}Aprovada` : botaoAvaliacao(chaveAula);
+  cb.disabled = aprovada;
+  cb.onclick = () => abrirAvaliacao(chaveAula);
   aplicarZoom();
   if (n < d.paginas) { const pre = new Image(); pre.src = pgImg(slug, n + 1); }
 }
@@ -849,7 +1079,7 @@ function arrastar(c) {
   c.addEventListener("pointerup", fim); c.addEventListener("pointercancel", fim);
 }
 document.addEventListener("keydown", (e) => {
-  if (!$("#viewer") || e.target.matches("input, textarea")) return;
+  if (($("#avaliacaoModal") && !$("#avaliacaoModal").hidden) || !$("#viewer") || e.target.matches("input, textarea")) return;
   if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); $("#nextBtn").click(); }
   if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); $("#prevBtn").click(); }
   if (e.key === "Escape" && document.body.classList.contains("fs")) $("#fsBtn").click();
@@ -867,9 +1097,10 @@ fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.
 }).then(([vj, mj, cj]) => {
   prepararVideos(vj && vj.videos);
   prepararMateriais(mj && mj.materiais);
+  sincronizarProgressoAulas();
   if (cj && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(cj.coleta || "")) {
     COLETA = cj.coleta;
-    $("#nomeModal p").innerHTML = "Usamos o nome para personalizar o site e mostrar as aulas que você já assistiu. Seu progresso fica salvo neste navegador, e <b>o seu acesso (nome, vídeos, aulas e materiais abertos) é registrado para a equipe acompanhar o treinamento</b>.";
+    $("#nomeModal p").innerHTML = "Usamos o nome para personalizar o site e mostrar as aulas que você já assistiu. Seu progresso fica salvo neste navegador, e <b>o seu acesso (nome, vídeos, aulas, materiais, avaliações e certificados) é registrado para a equipe acompanhar o treinamento</b>.";
   }
   renderChip(); rota();
   try { if (!sessionStorage.getItem("trein_sess")) { sessionStorage.setItem("trein_sess", "1"); track("visita", location.hash || "#inicio"); } } catch { track("visita", location.hash || "#inicio", "", true); }

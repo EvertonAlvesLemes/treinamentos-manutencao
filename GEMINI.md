@@ -24,7 +24,7 @@ Site estático, em português do Brasil, usado como **central de treinamento da 
 | Vídeo-aulas | Vídeos do YouTube/Vimeo/Drive/.mp4 com capítulos clicáveis, retomada e "assistido" automático |
 | Materiais | PDFs e arquivos para baixar, com filtro por tag |
 | Busca | Procura no texto de todas as páginas, nos vídeos e nos materiais |
-| Seu progresso | Nome do visitante, vídeos assistidos, páginas lidas, aulas concluídas |
+| Seu progresso | Nome do visitante, vídeos assistidos, páginas lidas, aulas concluídas, avaliações e certificado |
 | Administração | Cadastro de vídeos/materiais por formulário e painel de métricas de uso |
 
 ---
@@ -103,13 +103,13 @@ Um único `<script>` dentro de uma IIFE. Seções (em ordem), todas marcadas com
 3. Tema claro/escuro (`trein_tema`), menu lateral.
 4. **Roteamento por hash** (`rota()`): `#inicio`, `#aulas`, `#mapas`, `#videos`, `#materiais`, `#perfil`, `#busca`, `#ler-<slug>-<pág>` (leitor de páginas) e `#video-<id>` (player).
 5. Páginas: `inicio()`, `aulas()`, `mapas()`, `busca()`, leitor `leitor(slug,n)` (zoom, arrastar, teclado ←/→, tela cheia).
-6. **Perfil:** `perfil()`, `pedirNome()`, `renderChip()` (modal de nome na primeira visita).
+6. **Perfil:** `perfil()`, `pedirNome()`, `renderChip()` (modal de nome na primeira visita), avaliações por unidade e certificado imprimível.
 7. **Materiais:** `prepararMateriais`, `matCard`, `materiais()`, `urlSegura`.
 8. **Vídeos:** `midiaVideo(url)` (detecta o tipo), `prepararVideos`, `vidCard`, `videos()`, `embedHtml`, `videoPlayer(id)`, `ligarYT()` (escuta o player do YouTube via `postMessage` com `enablejsapi=1` para marcar "assistido" aos 90% e salvar o ponto de retomada).
 9. Inicialização no fim: `fetch("data.json")` → `Promise.all([videos.json, materiais.json, config.json])` (os três com `?t=Date.now()` e `cache:"no-store"`) → `prepararVideos`, `prepararMateriais`, define `COLETA`, `renderChip(); rota();`, abre o modal de nome na primeira visita e envia o evento `visita` (1 por sessão).
 
 ### `localStorage` (chaves)
-`trein_nome`, `trein_nome_skip`, `trein_uid` (id anônimo do aparelho), `trein_prog` (aulas: páginas vistas/última/concluída), `trein_videos` (vídeos: `{visto, t}` por id), `trein_ultimo`, `trein_ultimo_video`, `trein_tema`, `trein_zoom`. No admin: `trein_admin_token` (token do GitHub), `trein_admin_senha` (senha das métricas). `sessionStorage`: `trein_sess`.
+`trein_nome`, `trein_nome_skip`, `trein_uid` (id anônimo do aparelho), `trein_prog` (aulas: páginas vistas/última/concluída), `trein_videos` (vídeos: `{visto, t}` por id), `trein_avaliacoes` (notas, tentativas e aprovação de cada unidade e da prova final), `trein_ultimo`, `trein_ultimo_video`, `trein_tema`, `trein_zoom`. No admin: `trein_admin_token` (token do GitHub), `trein_admin_senha` (senha das métricas). `sessionStorage`: `trein_sess`.
 
 ---
 
@@ -134,9 +134,9 @@ Também um único arquivo, sem dependências.
 
 **Colunas da planilha:** `data, uid, nome, tipo, item, detalhe, dispositivo`.
 
-**Tipos de evento:** `visita`, `pagina` (item = aula/“Mapas de placas”, detalhe = nº ou título do mapa), `video_aberto`, `video_marco` (detalhe = 25%/50%/75%), `video_concluido` (detalhe = auto/manual), `aula_concluida`, `material`, `busca`.
+**Tipos de evento:** `visita`, `pagina` (item = aula/“Mapas de placas”, detalhe = nº ou título do mapa), `video_aberto`, `video_marco` (detalhe = 25%/50%/75%), `video_concluido` (detalhe = auto/manual/avaliação), `aula_concluida`, `material`, `busca`, `avaliacao` (detalhe = nota de 0 a 10) e `certificado`.
 
-**Privacidade:** quando a coleta está ativa o site avisa no modal de boas-vindas e na página "Seu progresso". Mantenha esses avisos. Dados individuais coletados: nome digitado, id anônimo do aparelho, tipo de aparelho, páginas/vídeos/materiais abertos, termos buscados. Pessoas com o mesmo nome são somadas como uma só no painel.
+**Privacidade:** quando a coleta está ativa o site avisa no modal de boas-vindas e na página "Seu progresso". Mantenha esses avisos. Dados individuais coletados: nome digitado, id anônimo do aparelho, tipo de aparelho, páginas/vídeos/materiais abertos, termos buscados, notas das avaliações e emissão do certificado. Pessoas com o mesmo nome são somadas como uma só no painel.
 
 **Segurança do script:** ver os dados exige `CHAVE_ADMIN` (constante no topo de `Code.gs`, definida pelo dono; o código recusa a senha padrão `TROQUE-ESTA-SENHA`). Escrever é aberto (qualquer um com a URL pode enviar eventos falsos). Valores são limitados em tamanho e protegidos contra injeção de fórmula (`lim_`).
 
@@ -146,6 +146,7 @@ Também um único arquivo, sem dependências.
 
 **Pronto e testado (em Chrome headless com GitHub/Google simulados):**
 - Site completo, vídeo-aulas, materiais, perfil/progresso, busca, tema escuro, responsivo.
+- Avaliações objetivas de 10 questões por unidade (mínimo 7/10), prova final após todas as aprovações e certificado imprimível; estado individual em `trein_avaliacoes`.
 - Página admin (vídeos, materiais, métricas) com edição/reordenação/exclusão.
 - Botão de engrenagem na sidebar leva à administração.
 - Marcação automática de "assistido" no YouTube via `postMessage`.
@@ -178,7 +179,7 @@ Ao testar `…/exec?acao=ping`, o Google **redirecionou para o login** (302 → 
 5. Metadados de compartilhamento: `og:url` e `og:image` com URL absoluta (prévia no WhatsApp).
 6. Acessibilidade: `alt` das páginas usando o texto já extraído em `data.json`.
 7. Modo offline (service worker) para uso na bancada.
-8. Opcional: quiz/avaliação por aula e certificado de conclusão (exigiria registrar notas na planilha).
+8. Implementado: avaliações objetivas de 10 questões por unidade (aprovação a partir de 7/10), prova final após aprovar todas as unidades e certificado imprimível; o estado individual fica no `localStorage`.
 9. Opcional: login real por equipe (hoje o nome é só digitado, sem autenticação).
 
 ---
