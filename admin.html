@@ -71,6 +71,28 @@ pre.code { background: #0f1b2b; color: #d7e6f7; padding: 12px; border-radius: 10
 details { margin-top: 10px; } summary { cursor: pointer; font-weight: 600; color: var(--blue); }
 ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1px 6px; border-radius: 6px; }
 .who { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.admin-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px; }
+.summary-card { border:1px solid var(--border); background:#f8fafd; border-radius:12px; padding:12px 14px; cursor:pointer; }
+.summary-card strong { display:block; font-size:24px; line-height:1.1; color:var(--blue); }
+.summary-card span { color:var(--muted); font-size:12.5px; }
+.list-tools { display:flex; align-items:center; gap:10px; margin:10px 0 2px; }
+.list-tools input { flex:1; min-width:220px; }
+.preview-grid { display:flex; gap:12px; align-items:flex-start; margin-top:12px; }
+.material-preview { width:110px; height:156px; object-fit:cover; object-position:top; border-radius:10px; border:1px solid var(--border); background:#fff; display:none; }
+.file-preview { min-height:156px; flex:1; border:1px dashed var(--border); border-radius:10px; display:grid; place-items:center; color:var(--muted); text-align:center; padding:12px; }
+.confirm-overlay { position:fixed; inset:0; z-index:100; background:rgba(15,27,43,.48); display:grid; place-items:center; padding:20px; }
+.confirm-box { width:min(420px,100%); background:#fff; border-radius:16px; padding:20px; box-shadow:0 20px 60px rgba(15,27,43,.25); }
+.confirm-box h2 { margin-bottom:6px; }
+.confirm-box p { color:var(--muted); }
+@media (max-width:640px) {
+  .admin-summary { grid-template-columns:1fr; }
+  .tabs { display:grid; grid-template-columns:1fr; }
+  .tabs button { width:100%; min-height:42px; }
+  .item { align-items:flex-start; }
+  .item .btns { width:100%; }
+  .item .btns button { flex:1; }
+  .preview-grid { align-items:center; }
+}
 </style>
 </head>
 <body>
@@ -101,6 +123,11 @@ ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1
     <section class="card">
       <div class="who"><span id="quem" class="hint" style="margin:0"></span><button class="sec sm" id="sair" style="margin-left:auto">Sair</button></div>
       <div class="tabs" style="margin-top:12px"><button id="tabV" class="on">Vídeo-aulas</button><button id="tabM">Materiais (PDFs e arquivos)</button><button id="tabX">Métricas de uso</button></div>
+      <div class="admin-summary">
+        <div class="summary-card" id="resumoV"><strong id="resumoQV">0</strong><span>vídeo-aulas cadastradas</span></div>
+        <div class="summary-card" id="resumoM"><strong id="resumoQM">0</strong><span>materiais publicados</span></div>
+        <div class="summary-card" id="resumoX"><strong id="resumoDX">—</strong><span>métricas de uso</span></div>
+      </div>
     </section>
 
     <!-- ================= VÍDEOS ================= -->
@@ -137,6 +164,7 @@ ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1
       </section>
       <section class="card">
         <h2>Vídeos publicados <span class="hint" id="contV"></span></h2>
+        <div class="list-tools"><input id="buscaV" type="text" placeholder="Buscar vídeo pelo título ou tag"></div>
         <div id="listaV"></div>
         <p class="hint">A ordem aqui é a ordem no site. Depois de salvar, o site atualiza em 1 a 2 minutos.</p>
       </section>
@@ -157,11 +185,18 @@ ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1
         <textarea id="mDescricao" placeholder="Para que serve este material"></textarea>
         <label for="mTags">Tags <small>(separe por vírgula)</small></label>
         <input id="mTags" type="text" placeholder="Apostila, UEFI">
+        <label for="mCapa">Imagem de capa <small>(opcional — JPG, PNG ou WebP, até 5 MB)</small></label>
+        <input id="mCapa" type="file" accept="image/jpeg,image/png,image/webp">
+        <div class="preview-grid">
+          <img id="mCapaPreview" class="material-preview" alt="Prévia da capa">
+          <div id="mArquivoPreview" class="file-preview">Nenhum arquivo selecionado</div>
+        </div>
         <div class="actions"><button id="mSalvar">Publicar material</button><button class="sec hidden" id="mCancelar">Cancelar edição</button></div>
         <div id="mMsg"></div>
       </section>
       <section class="card">
         <h2>Materiais publicados <span class="hint" id="contM"></span></h2>
+        <div class="list-tools"><input id="buscaM" type="text" placeholder="Buscar material pelo título, tipo ou tag"></div>
         <div id="listaM"></div>
         <p class="hint">Ao excluir, o material some do site. O arquivo continua guardado no GitHub.</p>
       </section>
@@ -199,6 +234,13 @@ ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1
     </div>
   </div>
 </main>
+<div id="confirmOverlay" class="confirm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitulo">
+  <div class="confirm-box">
+    <h2 id="confirmTitulo">Confirmar exclusão</h2>
+    <p id="confirmTexto"></p>
+    <div class="actions" style="justify-content:flex-end"><button class="sec" id="confirmCancelar" type="button">Cancelar</button><button class="danger" id="confirmExcluir" type="button">Excluir</button></div>
+  </div>
+</div>
 
 <script>
 (() => {
@@ -265,6 +307,16 @@ const ocupar = (v) => { ocupado = v; document.querySelectorAll("#painel button")
 // ---- abas
 const aba = (k) => { ["V", "M", "X"].forEach((x) => { $("#aba" + x).classList.toggle("hidden", k !== x.toLowerCase()); $("#tab" + x).classList.toggle("on", k === x.toLowerCase()); }); };
 $("#tabV").onclick = () => aba("v"); $("#tabM").onclick = () => aba("m");
+let confirmAcao = null;
+function confirmarExclusao(texto, acao) {
+  $("#confirmTexto").textContent = texto;
+  $("#confirmOverlay").classList.remove("hidden");
+  confirmAcao = acao;
+  $("#confirmExcluir").focus();
+}
+$("#confirmCancelar").onclick = () => { confirmAcao = null; $("#confirmOverlay").classList.add("hidden"); };
+$("#confirmExcluir").onclick = () => { const acao = confirmAcao; confirmAcao = null; $("#confirmOverlay").classList.add("hidden"); if (acao) acao(); };
+$("#confirmOverlay").addEventListener("keydown", (e) => { if (e.key === "Escape") $("#confirmCancelar").click(); });
 
 // ============================================================ VÍDEOS
 function tipoLink(u) {
@@ -290,6 +342,7 @@ const desenharAnexos = () => {
 };
 const limparV = () => { ["url", "titulo", "descricao", "tags", "duracao", "capitulos", "arquivo", "capa", "anexos"].forEach((i) => ($("#" + i).value = "")); anexosAtuais = []; desenharAnexos(); $("#detect").textContent = ""; ST.v.edit = -1; $("#vTitForm").textContent = "Adicionar vídeo"; $("#salvar").textContent = "Publicar vídeo"; $("#cancelar").classList.add("hidden"); };
 const lerCapitulos = (txt) => txt.split("\n").map((l) => /^\s*(\d{1,2}:\d{2}(?::\d{2})?)\s*[-–—:]?\s*(.+?)\s*$/.exec(l)).filter(Boolean).map((m) => ({ t: m[1], titulo: m[2] }));
+$("#buscaV").addEventListener("input", desenharV);
 
 $("#salvar").onclick = async () => {
   if (ocupado) return;
@@ -331,14 +384,17 @@ $("#cancelar").onclick = () => { limparV(); msg($("#formMsg"), "", ""); };
 
 function desenharV() {
   const L = ST.v.lista; $("#contV").textContent = L.length ? `(${L.length})` : "";
-  $("#listaV").innerHTML = L.length ? L.map((v, i) => {
+  $("#resumoQV").textContent = L.length;
+  const termo = ($("#buscaV").value || "").trim().normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const filtrados = L.map((v, i) => ({ v, i })).filter(({ v }) => !termo || `${v.titulo || ""} ${(v.tags || []).join(" ")}`.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().includes(termo));
+  $("#listaV").innerHTML = filtrados.length ? filtrados.map(({ v, i }) => {
     const id = ytId(v.url), img = v.thumb || (id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : "");
     return `<div class="item"><img class="thumb" ${img ? `src="${esc(img)}"` : ""} alt="">
       <div class="info"><strong>${esc(v.titulo)}</strong><span>${esc(v.url)}${(v.materiais || []).length ? ` · 📎 ${v.materiais.length} material(is)` : ""}</span></div>
       <div class="btns"><button class="sec sm" data-a="sobe" data-i="${i}" ${i === 0 ? "disabled" : ""} title="Subir">↑</button>
         <button class="sec sm" data-a="desce" data-i="${i}" ${i === L.length - 1 ? "disabled" : ""} title="Descer">↓</button>
         <button class="sec sm" data-a="edita" data-i="${i}">Editar</button><button class="danger sm" data-a="apaga" data-i="${i}">Excluir</button></div></div>`;
-  }).join("") : `<p class="hint">Nenhum vídeo publicado ainda.</p>`;
+  }).join("") : `<p class="hint">${termo ? "Nenhum vídeo encontrado." : "Nenhum vídeo publicado ainda."}</p>`;
   document.querySelectorAll("#listaV button").forEach((b) => (b.onclick = () => acaoV(b.dataset.a, Number(b.dataset.i))));
 }
 async function acaoV(a, i) {
@@ -351,19 +407,45 @@ async function acaoV(a, i) {
     msg($("#formMsg"), "info", "Editando: altere os campos e clique em Salvar alterações."); $("#formCardV").scrollIntoView({ behavior: "smooth" }); return;
   }
   const copia = S.lista.slice();
-  if (a === "apaga") { if (!confirm(`Excluir "${v.titulo}" do site?\n(Arquivos enviados continuam guardados no GitHub.)`)) return; S.lista.splice(i, 1); }
+  if (a === "apaga") {
+    confirmarExclusao(`Excluir "${v.titulo}" do site? Os arquivos enviados continuam guardados no GitHub.`, () => acaoVConfirmada("apaga", i));
+    return;
+  }
   else { const j = a === "sobe" ? i - 1 : i + 1; if (j < 0 || j >= S.lista.length) return;[S.lista[i], S.lista[j]] = [S.lista[j], S.lista[i]]; }
   desenharV(); ocupar(true);
   try { await gravar("v", a === "apaga" ? `Remove vídeo: ${v.titulo}` : "Reordena vídeos"); if (a === "apaga" && S.edit >= 0) limparV(); msg($("#formMsg"), "ok", "Alteração salva! O site atualiza em 1 a 2 minutos."); }
   catch (e) { S.lista = copia; msg($("#formMsg"), "err", erroAmigavel(e)); }
   ocupar(false);
 }
+async function acaoVConfirmada(a, i) {
+  if (ocupado) return;
+  const S = ST.v, v = S.lista[i], copia = S.lista.slice();
+  S.lista.splice(i, 1);
+  desenharV(); ocupar(true);
+  try { await gravar("v", `Remove vídeo: ${v.titulo}`); if (S.edit >= 0) limparV(); msg($("#formMsg"), "ok", "Vídeo excluído! O site atualiza em 1 a 2 minutos."); }
+  catch (e) { S.lista = copia; msg($("#formMsg"), "err", erroAmigavel(e)); }
+  ocupar(false);
+}
 
 // ============================================================ MATERIAIS
-const limparM = () => { ["mArquivo", "mUrl", "mTitulo", "mDescricao", "mTags"].forEach((i) => ($("#" + i).value = "")); ST.m.edit = -1; $("#mTitForm").textContent = "Adicionar material"; $("#mSalvar").textContent = "Publicar material"; $("#mCancelar").classList.add("hidden"); };
-$("#mArquivo").addEventListener("change", () => { const f = $("#mArquivo").files[0]; if (f && !$("#mTitulo").value) $("#mTitulo").value = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "); });
+const limparM = () => { ["mArquivo", "mUrl", "mTitulo", "mDescricao", "mTags", "mCapa"].forEach((i) => ($("#" + i).value = "")); ST.m.edit = -1; $("#mTitForm").textContent = "Adicionar material"; $("#mSalvar").textContent = "Publicar material"; $("#mCancelar").classList.add("hidden"); $("#mCapaPreview").style.display = "none"; $("#mCapaPreview").removeAttribute("src"); $("#mArquivoPreview").innerHTML = "Nenhum arquivo selecionado"; };
+$("#mArquivo").addEventListener("change", () => {
+  const f = $("#mArquivo").files[0];
+  if (f) {
+    if (!$("#mTitulo").value) $("#mTitulo").value = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+    $("#mArquivoPreview").innerHTML = `<strong>${esc(f.name)}</strong><br><span>${tam(f.size)} · ${esc(extDe(f.name).toUpperCase() || "ARQUIVO")}</span>`;
+  } else $("#mArquivoPreview").innerHTML = "Nenhum arquivo selecionado";
+});
+$("#mCapa").addEventListener("change", () => {
+  const f = $("#mCapa").files[0];
+  if (!f) { $("#mCapaPreview").style.display = "none"; $("#mCapaPreview").removeAttribute("src"); return; }
+  if (f.size > 5 * 1048576) { msg($("#mMsg"), "err", "A capa deve ter até 5 MB."); $("#mCapa").value = ""; return; }
+  if (!["jpg","jpeg","png","webp"].includes(extDe(f.name))) { msg($("#mMsg"), "err", "Use uma imagem JPG, PNG ou WebP."); $("#mCapa").value = ""; return; }
+  const url = URL.createObjectURL(f);
+  $("#mCapaPreview").src = url; $("#mCapaPreview").style.display = "block";
+});
 $("#mSalvar").onclick = async () => {
-  if (ocupado) return; const S = ST.m, f = $("#mArquivo").files[0]; let url = $("#mUrl").value.trim(); const titulo = $("#mTitulo").value.trim();
+  if (ocupado) return; const S = ST.m, f = $("#mArquivo").files[0], capa = $("#mCapa").files[0]; let url = $("#mUrl").value.trim(); const titulo = $("#mTitulo").value.trim();
   const anterior = S.edit >= 0 ? S.lista[S.edit] : null;
   if (!titulo) return msg($("#mMsg"), "err", "Preencha o título.");
   if (!f && !url && !anterior) return msg($("#mMsg"), "err", "Escolha um arquivo ou cole um link.");
@@ -376,6 +458,10 @@ $("#mSalvar").onclick = async () => {
     else if (url) { ext = extDe(url.split("?")[0]) || "link"; tamanho = undefined; }
     else if (anterior) url = anterior.url;
     const m = { ...(anterior || {}), titulo, url, ext: ext || "link" };
+    if (capa) {
+      msg($("#mMsg"), "info", "Enviando a imagem de capa...");
+      m.capa = await enviarArquivo("materiais/capas", capa, slug(titulo));
+    }
     const dados = { descricao: $("#mDescricao").value.trim(), tamanho, tags: $("#mTags").value.split(",").map((t) => t.trim()).filter(Boolean) };
     Object.entries(dados).forEach(([k, val]) => { if (Array.isArray(val) ? val.length : val) m[k] = val; else delete m[k]; });
     if (!m.data) m.data = new Date().toISOString().slice(0, 10);
@@ -387,27 +473,45 @@ $("#mSalvar").onclick = async () => {
   ocupar(false);
 };
 $("#mCancelar").onclick = () => { limparM(); msg($("#mMsg"), "", ""); };
+$("#buscaM").addEventListener("input", desenharM);
 function desenharM() {
   const L = ST.m.lista; $("#contM").textContent = L.length ? `(${L.length})` : "";
-  $("#listaM").innerHTML = L.length ? L.map((m, i) => `<div class="item"><div class="ico">${esc((m.ext || "link").toUpperCase().slice(0, 4))}</div>
+  $("#resumoQM").textContent = L.length;
+  const termo = ($("#buscaM").value || "").trim().normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const filtrados = L.map((m, i) => ({ m, i })).filter(({ m }) => !termo || `${m.titulo || ""} ${(m.tags || []).join(" ")} ${m.ext || ""}`.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().includes(termo));
+  $("#listaM").innerHTML = filtrados.length ? filtrados.map(({ m, i }) => `<div class="item">${m.capa ? `<img class="thumb" src="${esc(m.capa)}" alt="">` : `<div class="ico">${esc((m.ext || "link").toUpperCase().slice(0, 4))}</div>`}
       <div class="info"><strong>${esc(m.titulo)}</strong><span>${esc(m.url)}${m.tamanho ? " · " + tam(m.tamanho) : ""}</span></div>
       <div class="btns"><button class="sec sm" data-a="sobe" data-i="${i}" ${i === 0 ? "disabled" : ""}>↑</button><button class="sec sm" data-a="desce" data-i="${i}" ${i === L.length - 1 ? "disabled" : ""}>↓</button>
         <button class="sec sm" data-a="edita" data-i="${i}">Editar</button><button class="danger sm" data-a="apaga" data-i="${i}">Excluir</button></div></div>`).join("")
-    : `<p class="hint">Nenhum material publicado ainda.</p>`;
+    : `<p class="hint">${termo ? "Nenhum material encontrado." : "Nenhum material publicado ainda."}</p>`;
   document.querySelectorAll("#listaM button").forEach((b) => (b.onclick = () => acaoM(b.dataset.a, Number(b.dataset.i))));
 }
 async function acaoM(a, i) {
   if (ocupado) return; const S = ST.m, m = S.lista[i];
   if (a === "edita") {
-    S.edit = i; $("#mTitulo").value = m.titulo || ""; $("#mDescricao").value = m.descricao || ""; $("#mTags").value = (m.tags || []).join(", "); $("#mArquivo").value = ""; $("#mUrl").value = /^https:/.test(m.url) ? m.url : "";
+    S.edit = i; $("#mTitulo").value = m.titulo || ""; $("#mDescricao").value = m.descricao || ""; $("#mTags").value = (m.tags || []).join(", "); $("#mArquivo").value = ""; $("#mCapa").value = ""; $("#mUrl").value = /^https:/.test(m.url) ? m.url : "";
+    $("#mArquivoPreview").innerHTML = `<strong>${esc(m.titulo)}</strong><br><span>${esc(m.ext || "arquivo").toUpperCase()} · arquivo atual salvo</span>`;
+    if (m.capa) { $("#mCapaPreview").src = esc(m.capa); $("#mCapaPreview").style.display = "block"; } else { $("#mCapaPreview").style.display = "none"; $("#mCapaPreview").removeAttribute("src"); }
     $("#mTitForm").textContent = "Editar material"; $("#mSalvar").textContent = "Salvar alterações"; $("#mCancelar").classList.remove("hidden");
     msg($("#mMsg"), "info", "Editando: para trocar o arquivo, escolha um novo. Se não escolher, o arquivo atual continua."); $("#formCardM").scrollIntoView({ behavior: "smooth" }); return;
   }
   const copia = S.lista.slice();
-  if (a === "apaga") { if (!confirm(`Excluir "${m.titulo}" do site?\n(O arquivo continua guardado no GitHub.)`)) return; S.lista.splice(i, 1); }
+  if (a === "apaga") {
+    confirmarExclusao(`Excluir "${m.titulo}" do site? O arquivo continua guardado no GitHub.`, () => acaoMConfirmada(i));
+    return;
+  }
   else { const j = a === "sobe" ? i - 1 : i + 1; if (j < 0 || j >= S.lista.length) return;[S.lista[i], S.lista[j]] = [S.lista[j], S.lista[i]]; }
   desenharM(); ocupar(true);
   try { await gravar("m", a === "apaga" ? `Remove material: ${m.titulo}` : "Reordena materiais"); if (a === "apaga" && S.edit >= 0) limparM(); msg($("#mMsg"), "ok", "Alteração salva! O site atualiza em 1 a 2 minutos."); }
+  catch (e) { S.lista = copia; msg($("#mMsg"), "err", erroAmigavel(e)); }
+  ocupar(false);
+}
+async function acaoMConfirmada(i) {
+  if (ocupado) return;
+  const S = ST.m, m = S.lista[i], copia = S.lista.slice();
+  S.lista.splice(i, 1);
+  desenharM(); ocupar(true);
+  try { await gravar("m", `Remove material: ${m.titulo}`); if (S.edit >= 0) limparM(); msg($("#mMsg"), "ok", "Material excluído! O site atualiza em 1 a 2 minutos."); }
   catch (e) { S.lista = copia; msg($("#mMsg"), "err", erroAmigavel(e)); }
   ocupar(false);
 }
@@ -426,6 +530,7 @@ async function carregarConfig() {
 }
 function mostrarX() {
   const ativo = !!X.coleta;
+  $("#resumoDX").textContent = ativo ? "Ativas" : "Desligadas";
   $("#xSetup").classList.toggle("hidden", ativo); $("#xChave").classList.toggle("hidden", !ativo);
   $("#xCancelaUrl").classList.add("hidden");
   if (ativo) { $("#xSenha").value = LS.get("trein_admin_senha") || ""; if (LS.get("trein_admin_senha") && !X.carregado) carregarMetricas(); }
@@ -571,6 +676,9 @@ async function entrar(t, silencioso) {
 $("#entrar").onclick = () => entrar($("#token").value);
 $("#token").addEventListener("keydown", (e) => e.key === "Enter" && entrar($("#token").value));
 $("#sair").onclick = () => { LS.del("trein_admin_token"); token = ""; $("#token").value = ""; $("#painel").classList.add("hidden"); $("#login").classList.remove("hidden"); limparV(); limparM(); };
+$("#resumoV").onclick = () => aba("v");
+$("#resumoM").onclick = () => aba("m");
+$("#resumoX").onclick = () => { $("#tabX").click(); };
 const salvo = LS.get("trein_admin_token"); if (salvo) entrar(salvo, true);
 })();
 </script>
