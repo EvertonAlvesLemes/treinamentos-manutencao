@@ -1,1 +1,15 @@
-{ "materiais": [] }
+{
+  "materiais": [
+    {
+      "titulo": "Parte-01-seguranca-e-fundamentos",
+      "url": "materiais/parte-01-seguranca-e-fundamentos.pdf",
+      "ext": "pdf",
+      "descricao": "Segurança e preparação da bancada",
+      "tamanho": 5497996,
+      "tags": [
+        "Apostila"
+      ],
+      "data": "2026-11-29"
+    }
+  ]
+}
