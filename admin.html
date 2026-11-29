@@ -45,6 +45,29 @@ button.sm { padding: 5px 12px; font-size: 12.5px; }
 .item .btns { display: flex; gap: 6px; flex-wrap: wrap; }
 .anexo { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
 .hidden { display: none !important; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 760px) { .kpis { grid-template-columns: 1fr 1fr; } }
+.kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+.kpi span { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.kpi b { display: block; font-size: 28px; line-height: 1.2; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.kpi small { color: var(--muted); }
+table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.t th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.t td { padding: 9px 10px; border-bottom: 1px solid #edf1f6; vertical-align: middle; }
+table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.t tr.pess { cursor: pointer; } table.t tr.pess:hover td { background: #f4f8fc; }
+table.t tr.det td { background: #f8fafd; font-size: 12.5px; color: var(--muted); }
+.scroll { overflow-x: auto; }
+.mbar { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.mbar i { display: block; height: 8px; border-radius: 0 4px 4px 0; background: var(--blue); min-width: 2px; }
+.chartwrap { position: relative; }
+.chartwrap svg { width: 100%; height: auto; display: block; }
+.tip { position: absolute; pointer-events: none; background: #16263a; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px; white-space: nowrap; transform: translate(-50%, -110%); z-index: 5; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .cols2 { grid-template-columns: 1fr; } }
+.tag { display: inline-block; background: #e6f0fb; color: var(--blue-dark); padding: 1px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; }
+select { font: inherit; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); }
+pre.code { background: #0f1b2b; color: #d7e6f7; padding: 12px; border-radius: 10px; overflow: auto; max-height: 200px; font-size: 12px; }
 details { margin-top: 10px; } summary { cursor: pointer; font-weight: 600; color: var(--blue); }
 ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1px 6px; border-radius: 6px; }
 .who { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -77,7 +100,7 @@ ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1
   <div id="painel" class="hidden" style="display:grid;gap:16px">
     <section class="card">
       <div class="who"><span id="quem" class="hint" style="margin:0"></span><button class="sec sm" id="sair" style="margin-left:auto">Sair</button></div>
-      <div class="tabs" style="margin-top:12px"><button id="tabV" class="on">Vídeo-aulas</button><button id="tabM">Materiais (PDFs e arquivos)</button></div>
+      <div class="tabs" style="margin-top:12px"><button id="tabV" class="on">Vídeo-aulas</button><button id="tabM">Materiais (PDFs e arquivos)</button><button id="tabX">Métricas de uso</button></div>
     </section>
 
     <!-- ================= VÍDEOS ================= -->
@@ -142,6 +165,37 @@ ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1
         <div id="listaM"></div>
         <p class="hint">Ao excluir, o material some do site. O arquivo continua guardado no GitHub.</p>
       </section>
+    </div>
+    <!-- ================= MÉTRICAS ================= -->
+    <div id="abaX" class="hidden" style="display:grid;gap:16px">
+      <section class="card" id="xSetup">
+        <h2>Ativar as métricas (uma vez só)</h2>
+        <p class="hint">O site não tem servidor, então os acessos são gravados numa <b>planilha do Google</b> da sua conta, por um pequeno script. Só você acessa a planilha. Leva uns 5 minutos:</p>
+        <ol>
+          <li>Crie uma planilha em <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> (nome sugerido: <code>Métricas do Treinamento</code>).</li>
+          <li>Na planilha, abra <b>Extensões → Apps Script</b>. Apague o código que aparece lá.</li>
+          <li>Clique no botão abaixo para copiar o código do script e cole no editor. <button class="sec sm" id="xCopiar" type="button">Copiar código do script</button> <span class="hint" id="xCopiado"></span></li>
+          <li>No topo do código, troque <code>TROQUE-ESTA-SENHA</code> por uma senha sua (ela será pedida aqui para ver as métricas). Clique no disquete 💾 para salvar.</li>
+          <li>Clique em <b>Implantar → Nova implantação</b>. Em tipo, escolha <b>App da Web</b>. Em <i>Executar como</i> deixe <b>Eu</b>, e em <i>Quem pode acessar</i> escolha <b>Qualquer pessoa</b>. Clique em <b>Implantar</b> e autorize quando o Google pedir (se aparecer "app não verificado", clique em Avançado → Acessar).</li>
+          <li>Copie o <b>URL do app da Web</b> (termina em <code>/exec</code>) e cole abaixo.</li>
+        </ol>
+        <label for="xUrl">URL do app da Web</label>
+        <input id="xUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+        <div class="actions"><button id="xSalvarUrl">Salvar e ativar</button><button class="sec hidden" id="xCancelaUrl">Cancelar</button></div>
+        <div id="xSetupMsg"></div>
+        <p class="hint">Importante: quem acessa o site passa a ser registrado (nome, vídeos, aulas e materiais abertos). O site avisa isso na tela de boas-vindas e na página "Seu progresso".</p>
+      </section>
+
+      <section class="card hidden" id="xChave">
+        <h2>Métricas de uso</h2>
+        <div class="row">
+          <div><label for="xSenha">Senha das métricas <small>(a que você colocou no script)</small></label><input id="xSenha" type="password" autocomplete="off"></div>
+          <div><label for="xPeriodo">Período</label><select id="xPeriodo"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="0">Todo o período</option></select></div>
+        </div>
+        <div class="actions"><button id="xCarregar">Carregar métricas</button><button class="sec" id="xCsv" disabled>Baixar dados (CSV)</button><button class="sec sm" id="xMudaUrl">Alterar endereço da coleta</button></div>
+        <div id="xMsg"></div>
+      </section>
+      <div id="xDash" style="display:grid;gap:16px"></div>
     </div>
   </div>
 </main>
@@ -209,7 +263,7 @@ async function enviarArquivo(pasta, file, nomeBase) {
 const ocupar = (v) => { ocupado = v; document.querySelectorAll("#painel button").forEach((b) => (b.disabled = v)); if (!v) { desenharV(); desenharM(); } };
 
 // ---- abas
-const aba = (k) => { $("#abaV").classList.toggle("hidden", k !== "v"); $("#abaM").classList.toggle("hidden", k !== "m"); $("#tabV").classList.toggle("on", k === "v"); $("#tabM").classList.toggle("on", k === "m"); };
+const aba = (k) => { ["V", "M", "X"].forEach((x) => { $("#aba" + x).classList.toggle("hidden", k !== x.toLowerCase()); $("#tab" + x).classList.toggle("on", k === x.toLowerCase()); }); };
 $("#tabV").onclick = () => aba("v"); $("#tabM").onclick = () => aba("m");
 
 // ============================================================ VÍDEOS
@@ -357,6 +411,137 @@ async function acaoM(a, i) {
   catch (e) { S.lista = copia; msg($("#mMsg"), "err", erroAmigavel(e)); }
   ocupar(false);
 }
+
+// ============================================================ MÉTRICAS
+const X = { coleta: "", cfgSha: null, eventos: [], carregado: false };
+const ROTULO = { visita: "Acessou o site", pagina: "Leu página", video_aberto: "Abriu vídeo", video_marco: "Assistiu", video_concluido: "Concluiu vídeo", aula_concluida: "Concluiu aula", material: "Abriu material", busca: "Buscou" };
+const COLETA_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+const norm = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
+const dt = (d) => d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+const dia = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+async function carregarConfig() {
+  try { const d = await gh("config.json"); X.cfgSha = d.sha; const j = JSON.parse(deB64(d.content)); X.coleta = COLETA_RE.test(j.coleta || "") ? j.coleta : ""; }
+  catch (e) { if (e.status === 404) { X.cfgSha = null; X.coleta = ""; } else throw e; }
+}
+function mostrarX() {
+  const ativo = !!X.coleta;
+  $("#xSetup").classList.toggle("hidden", ativo); $("#xChave").classList.toggle("hidden", !ativo);
+  $("#xCancelaUrl").classList.add("hidden");
+  if (ativo) { $("#xSenha").value = LS.get("trein_admin_senha") || ""; if (LS.get("trein_admin_senha") && !X.carregado) carregarMetricas(); }
+}
+$("#tabX").onclick = async () => { aba("x"); if (!X.cfgLido) { try { await carregarConfig(); X.cfgLido = true; } catch (e) { msg($("#xSetupMsg"), "err", erroAmigavel(e)); } } mostrarX(); };
+$("#xCopiar").onclick = async () => {
+  try { const t = await (await fetch("apps-script/Code.gs?t=" + Date.now(), { cache: "no-store" })).text(); await navigator.clipboard.writeText(t); $("#xCopiado").textContent = "✔ Código copiado! Agora cole no editor do Apps Script."; }
+  catch { $("#xCopiado").innerHTML = 'Não consegui copiar sozinho. <a href="apps-script/Code.gs" target="_blank" rel="noopener">Abra o código</a>, selecione tudo (Ctrl+A) e copie (Ctrl+C).'; }
+};
+$("#xSalvarUrl").onclick = async () => {
+  const u = $("#xUrl").value.trim();
+  if (!COLETA_RE.test(u)) return msg($("#xSetupMsg"), "err", "O endereço deve ser o URL do app da Web, no formato https://script.google.com/macros/s/.../exec");
+  ocupar(true); msg($("#xSetupMsg"), "info", "Testando a conexão com o script...");
+  try {
+    const r = await fetch(u + "?acao=ping", { cache: "no-store" }); const j = await r.json(); if (!j.ok) throw new Error("x");
+  } catch { msg($("#xSetupMsg"), "err", "Não consegui falar com o script. Confira se, na implantação, 'Quem pode acessar' está como 'Qualquer pessoa' e se você copiou o URL que termina em /exec."); ocupar(false); return; }
+  try {
+    const corpo = { message: "Ativa a coleta de métricas", content: paraB64(JSON.stringify({ coleta: u }, null, 2) + "\n"), branch: BRANCH }; if (X.cfgSha) corpo.sha = X.cfgSha;
+    const r = await gh("config.json", { method: "PUT", body: JSON.stringify(corpo) }); X.cfgSha = r.content.sha; X.coleta = u;
+    msg($("#xSetupMsg"), "ok", "Coleta ativada! O site começa a registrar os acessos em 1 a 2 minutos.");
+    ocupar(false); mostrarX();
+  } catch (e) { msg($("#xSetupMsg"), "err", erroAmigavel(e)); ocupar(false); }
+};
+$("#xMudaUrl").onclick = () => { $("#xSetup").classList.remove("hidden"); $("#xChave").classList.add("hidden"); $("#xUrl").value = X.coleta; $("#xCancelaUrl").classList.remove("hidden"); };
+$("#xCancelaUrl").onclick = () => { $("#xCancelaUrl").classList.add("hidden"); mostrarX(); };
+$("#xCarregar").onclick = () => carregarMetricas();
+$("#xPeriodo").onchange = () => X.carregado && renderMetricas();
+
+async function carregarMetricas() {
+  const senha = $("#xSenha").value; if (!senha) return msg($("#xMsg"), "err", "Digite a senha das métricas.");
+  ocupar(true); msg($("#xMsg"), "info", "Carregando...");
+  try {
+    const r = await fetch(X.coleta + "?acao=eventos&chave=" + encodeURIComponent(senha) + "&t=" + Date.now(), { cache: "no-store" }); const j = await r.json();
+    if (j.erro === "senha_padrao") throw new Error("O script ainda está com a senha padrão. Edite o código no Apps Script, troque TROQUE-ESTA-SENHA por uma senha sua e crie uma NOVA implantação (Implantar → Gerenciar implantações → editar → Nova versão).");
+    if (j.erro) throw new Error("Senha incorreta.");
+    LS.set("trein_admin_senha", senha);
+    X.eventos = (j.eventos || []).map((r) => ({ t: new Date(r[0]), uid: String(r[1] || ""), nome: String(r[2] || ""), tipo: String(r[3] || ""), item: String(r[4] || ""), det: String(r[5] || ""), disp: String(r[6] || "") })).filter((e) => !isNaN(e.t));
+    X.carregado = true; msg($("#xMsg"), "", ""); ocupar(false); $("#xCsv").disabled = false; renderMetricas();
+  } catch (e) { ocupar(false); $("#xCsv").disabled = !X.carregado; msg($("#xMsg"), "err", e.message === "Failed to fetch" ? "Não consegui acessar o script. Confira o endereço e a implantação ('Qualquer pessoa')." : e.message); }
+}
+
+const filtrados = () => { const dias = Number($("#xPeriodo").value); const ini = dias ? Date.now() - dias * 864e5 : 0; return X.eventos.filter((e) => e.t.getTime() >= ini); };
+function renderMetricas() {
+  const E = filtrados(), todos = X.eventos, dias = Number($("#xPeriodo").value);
+  const chave = (e) => (e.nome ? "n:" + norm(e.nome) : "u:" + e.uid);
+  const P = new Map();
+  E.forEach((e) => {
+    const k = chave(e); if (!P.has(k)) P.set(k, { k, nome: e.nome, ultimo: e.t, visitas: 0, abriu: new Set(), concl: new Set(), pags: new Set(), mats: 0, disp: e.disp, ev: [] });
+    const p = P.get(k); if (e.t >= p.ultimo) { p.ultimo = e.t; p.disp = e.disp || p.disp; if (e.nome) p.nome = e.nome; }
+    p.ev.push(e);
+    if (e.tipo === "visita") p.visitas++; else if (e.tipo === "video_aberto") p.abriu.add(e.item); else if (e.tipo === "video_concluido") p.concl.add(e.item);
+    else if (e.tipo === "pagina") p.pags.add(e.item + "|" + e.det); else if (e.tipo === "material") p.mats++;
+  });
+  const pessoas = [...P.values()].sort((a, b) => b.ultimo - a.ultimo);
+  const nomeDe = (p) => p.nome || "Anônimo (" + (p.ev[0].uid || "?").slice(0, 4) + ")";
+  const lim7 = Date.now() - 7 * 864e5; const ativas7 = new Set(todos.filter((e) => e.t.getTime() >= lim7).map(chave)).size;
+  const visitas = E.filter((e) => e.tipo === "visita").length, conclTot = pessoas.reduce((n, p) => n + p.concl.size, 0);
+  const totVid = ST.v.lista.length;
+  const kpi = (r, v, f) => `<div class="kpi"><span>${r}</span><b>${v}</b><small>${f}</small></div>`;
+
+  // acessos por dia
+  const nd = dias || Math.min(90, Math.max(7, Math.ceil((Date.now() - Math.min(...todos.map((e) => e.t), Date.now())) / 864e5) + 1)), N = Math.min(nd, 90);
+  const cont = {}; E.filter((e) => e.tipo === "visita").forEach((e) => { const k = dia(e.t); cont[k] = (cont[k] || 0) + 1; });
+  const serie = []; for (let i = N - 1; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); serie.push({ d, k: dia(d), v: cont[dia(d)] || 0 }); }
+  const max = Math.max(1, ...serie.map((x) => x.v)), W = 760, H = 190, ml = 34, mb = 24, mt = 10, bw = (W - ml - 8) / N, topo = Math.ceil(max / 4) * 4 || 4;
+  const bars = serie.map((x, i) => { const h = ((H - mt - mb) * x.v) / topo, X0 = ml + i * bw + Math.min(1, bw * 0.12), w = Math.max(2, bw - Math.min(2, bw * 0.24)), y = H - mb - h, r = Math.min(4, w / 2, h);
+    return x.v ? `<path d="M${X0},${H - mb} V${y + r} Q${X0},${y} ${X0 + r},${y} H${X0 + w - r} Q${X0 + w},${y} ${X0 + w},${y + r} V${H - mb} Z" fill="#0b62b3" data-tip="${x.d.toLocaleDateString("pt-BR")}: ${x.v} acesso(s)"/>` : ""; }).join("");
+  const hit = serie.map((x, i) => `<rect x="${ml + i * bw}" y="${mt}" width="${bw}" height="${H - mt - mb}" fill="transparent" data-tip="${x.d.toLocaleDateString("pt-BR")}: ${x.v} acesso(s)"/>`).join("");
+  const grade = [0, 1, 2, 3, 4].map((i) => { const y = H - mb - ((H - mt - mb) * i) / 4; return `<line x1="${ml}" x2="${W - 4}" y1="${y}" y2="${y}" stroke="#e3eaf2"/><text x="${ml - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="#5d6d82">${Math.round((topo * i) / 4)}</text>`; }).join("");
+  const rot = serie.filter((_, i) => i % Math.ceil(N / 8) === 0).map((x) => { const i = serie.indexOf(x); return `<text x="${ml + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#5d6d82">${String(x.d.getDate()).padStart(2, "0")}/${String(x.d.getMonth() + 1).padStart(2, "0")}</text>`; }).join("");
+
+  // vídeos
+  const V = new Map(); E.forEach((e) => { if (e.tipo === "video_aberto" || e.tipo === "video_concluido") { if (!V.has(e.item)) V.set(e.item, { t: e.item, a: new Set(), c: new Set() }); (e.tipo === "video_aberto" ? V.get(e.item).a : V.get(e.item).c).add(chave(e)); } });
+  const vids = [...V.values()].sort((a, b) => b.a.size - a.a.size);
+  // aulas/mapas
+  const A = new Map(); E.filter((e) => e.tipo === "pagina").forEach((e) => { if (!A.has(e.item)) A.set(e.item, { t: e.item, p: new Set(), pg: new Set() }); A.get(e.item).p.add(chave(e)); A.get(e.item).pg.add(e.det); });
+  const aulas = [...A.values()].sort((a, b) => b.p.size - a.p.size);
+  const top = (tipo) => { const m = new Map(); E.filter((e) => e.tipo === tipo).forEach((e) => { if (!m.has(e.item)) m.set(e.item, { t: e.item, n: 0, p: new Set() }); const o = m.get(e.item); o.n++; o.p.add(chave(e)); }); return [...m.values()].sort((a, b) => b.n - a.n).slice(0, 10); };
+  const mats = top("material"), buscas = top("busca");
+  const barra = (v, m) => `<div class="mbar"><i style="width:${Math.round((100 * v) / Math.max(1, m))}px"></i>${v}</div>`;
+
+  $("#xDash").innerHTML = `
+    <div class="kpis">${kpi("Pessoas no período", pessoas.length, "com nome ou anônimas")}${kpi("Ativas nos últimos 7 dias", ativas7, "pessoas distintas")}${kpi("Visitas", visitas, "sessões iniciadas")}${kpi("Vídeos concluídos", conclTot, totVid ? `somando pessoas × vídeos (${totVid} no site)` : "somando pessoas × vídeos")}</div>
+    <section class="card"><h2>Acessos por dia</h2>
+      <div class="chartwrap" id="chartWrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Acessos por dia">${grade}${bars}${rot}${hit}</svg></div>
+      <details><summary>Ver como tabela</summary><div class="scroll"><table class="t"><tr><th>Dia</th><th class="n">Acessos</th></tr>${serie.filter((x) => x.v).reverse().map((x) => `<tr><td>${x.d.toLocaleDateString("pt-BR")}</td><td class="n">${x.v}</td></tr>`).join("") || '<tr><td colspan="2">Sem acessos no período.</td></tr>'}</table></div></details></section>
+    <section class="card"><h2>Pessoas <span class="hint">(clique numa linha para ver o histórico)</span></h2><div class="scroll"><table class="t" id="tPess">
+      <tr><th>Pessoa</th><th>Último acesso</th><th class="n">Visitas</th><th class="n">Vídeos concluídos</th><th class="n">Páginas lidas</th><th class="n">Materiais abertos</th><th>Aparelho</th></tr>
+      ${pessoas.map((p, i) => `<tr class="pess" data-i="${i}"><td><b>${esc(nomeDe(p))}</b></td><td>${dt(p.ultimo)}</td><td class="n">${p.visitas}</td><td class="n">${p.concl.size}${totVid ? " de " + totVid : ""}</td><td class="n">${p.pags.size}</td><td class="n">${p.mats}</td><td>${esc(p.disp)}</td></tr>`).join("") || '<tr><td colspan="7">Sem dados no período.</td></tr>'}
+    </table></div></section>
+    <section class="card"><h2>Vídeo-aulas</h2><div class="scroll"><table class="t"><tr><th>Vídeo</th><th class="n">Pessoas que abriram</th><th class="n">Concluíram</th><th class="n">Taxa de conclusão</th></tr>
+      ${vids.map((v) => `<tr><td>${esc(v.t)}</td><td class="n">${v.a.size}</td><td class="n">${v.c.size}</td><td class="n">${v.a.size ? Math.min(100, Math.round((100 * v.c.size) / v.a.size)) + "%" : "-"}</td></tr>`).join("") || '<tr><td colspan="4">Nenhum vídeo aberto no período.</td></tr>'}</table></div></section>
+    <div class="cols2">
+      <section class="card"><h2>Aulas, bônus e mapas</h2><div class="scroll"><table class="t"><tr><th>Material</th><th class="n">Pessoas</th><th class="n">Páginas distintas</th></tr>
+        ${aulas.map((a) => `<tr><td>${esc(a.t)}</td><td class="n">${a.p.size}</td><td class="n">${a.pg.size}</td></tr>`).join("") || '<tr><td colspan="3">Sem leituras no período.</td></tr>'}</table></div></section>
+      <section class="card"><h2>Materiais mais abertos</h2><div class="scroll"><table class="t"><tr><th>Material</th><th>Aberturas</th></tr>
+        ${mats.map((m) => `<tr><td>${esc(m.t)}</td><td>${barra(m.n, mats[0].n)}</td></tr>`).join("") || '<tr><td colspan="2">Nenhum material aberto.</td></tr>'}</table></div>
+        <h2 style="margin-top:18px">O que procuram na busca</h2><div class="scroll"><table class="t"><tr><th>Termo</th><th>Vezes</th></tr>
+        ${buscas.map((m) => `<tr><td>${esc(m.t)}</td><td>${barra(m.n, buscas[0].n)}</td></tr>`).join("") || '<tr><td colspan="2">Nenhuma busca.</td></tr>'}</table></div></section>
+    </div>
+    <p class="hint">${X.eventos.length} eventos carregados (${todos.length ? "de " + dt(new Date(Math.min(...todos.map((e) => e.t)))) : "sem dados ainda"}). Pessoas com o mesmo nome em aparelhos diferentes são somadas como uma só.</p>`;
+
+  // tooltip do gráfico
+  const wrap = $("#chartWrap"), tip = document.createElement("div"); tip.className = "tip hidden"; wrap.appendChild(tip);
+  wrap.querySelectorAll("[data-tip]").forEach((el) => { el.addEventListener("mousemove", (ev) => { const b = wrap.getBoundingClientRect(); tip.textContent = el.dataset.tip; tip.style.left = ev.clientX - b.left + "px"; tip.style.top = ev.clientY - b.top + "px"; tip.classList.remove("hidden"); }); el.addEventListener("mouseleave", () => tip.classList.add("hidden")); });
+  // histórico por pessoa
+  document.querySelectorAll("#tPess tr.pess").forEach((tr) => (tr.onclick = () => {
+    const nx = tr.nextElementSibling; if (nx && nx.classList.contains("det")) { nx.remove(); return; }
+    const p = pessoas[Number(tr.dataset.i)], linhas = p.ev.slice().sort((a, b) => b.t - a.t).slice(0, 40).map((e) => `${dt(e.t)} · ${ROTULO[e.tipo] || e.tipo}${e.tipo === "video_marco" ? " " + e.det : ""}: ${esc(e.item)}${e.tipo === "pagina" ? " (" + esc(e.det) + ")" : ""}`).join("<br>");
+    tr.insertAdjacentHTML("afterend", `<tr class="det"><td colspan="7">${linhas}${p.ev.length > 40 ? `<br>… e mais ${p.ev.length - 40} registros` : ""}</td></tr>`);
+  }));
+}
+$("#xCsv").onclick = () => {
+  const q = (v) => '"' + String(v).replace(/"/g, '""') + '"', lin = [["data", "nome", "uid", "tipo", "item", "detalhe", "aparelho"].join(",")].concat(filtrados().map((e) => [e.t.toISOString(), e.nome, e.uid, e.tipo, e.item, e.det, e.disp].map(q).join(",")));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lin.join("\n")], { type: "text/csv;charset=utf-8" })); a.download = "metricas-treinamento.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
 
 // ============================================================ LOGIN
 async function entrar(t, silencioso) {

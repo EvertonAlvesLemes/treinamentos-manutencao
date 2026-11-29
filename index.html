@@ -367,6 +367,19 @@ const LS = {
 };
 let nome = String(LS.get("trein_nome", "") || "");
 const primeiroNome = () => nome.split(/\s+/)[0] || "";
+// ------------------------------------------------ Métricas de uso (opcional)
+// Só funciona se config.json tiver o endereço da planilha de coleta (veja README). Sem isso, nada é enviado.
+let COLETA = "";
+const uid = (() => { let u = LS.get("trein_uid", ""); if (!u) { u = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10); LS.set("trein_uid", u); } return String(u); })();
+const DISP = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "celular" : "computador";
+const jaEnviou = new Set();
+function track(tipo, item = "", detalhe = "", unico = false) {
+  if (!COLETA) return;
+  const k = tipo + "|" + item + "|" + detalhe;
+  if (unico) { if (jaEnviou.has(k)) return; jaEnviou.add(k); }
+  try { fetch(COLETA, { method: "POST", mode: "no-cors", keepalive: true, body: JSON.stringify({ uid, nome, tipo, item: String(item).slice(0, 150), detalhe: String(detalhe).slice(0, 150), disp: DISP }) }).catch(() => {}); } catch { /* sem rede */ }
+}
+document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("[data-mat]"); if (a) track("material", a.dataset.mat); });
 let prog = LS.get("trein_prog", {});
 const pr = (slug) => (prog[slug] = prog[slug] || { vistas: [], ultima: 1, concluida: false });
 const salvarProg = () => LS.set("trein_prog", prog);
@@ -546,8 +559,9 @@ function busca() {
       <img src="${thImg(r.d.slug, r.p)}" alt=""><div><strong>${esc(r.d.num)} · ${esc(r.d.titulo)} · página ${r.p}</strong><p>${r.trecho}</p></div></div>`).join("")
       || (t.length >= 2 ? `<div class="empty">Nada encontrado. Tente outro termo, como o código da placa (LA-8241P), o sinal (VCORE, ALW) ou o sintoma ("não liga").</div>` : "")}</div></div>`;
   $$("[data-go]").forEach((x) => (x.onclick = () => ir(x.dataset.go)));
+  if (t.length >= 3) { clearTimeout(tTrackBusca); tTrackBusca = setTimeout(() => track("busca", termo.trim().toLowerCase(), "", true), 1500); }
 }
-let tBusca;
+let tTrackBusca, tBusca;
 $("#topSearch").oninput = (e) => { clearTimeout(tBusca); tBusca = setTimeout(() => { termo = e.target.value; if (location.hash === "#busca") busca(); else ir("busca"); }, 300); };
 
 // ------------------------------------------------ Perfil (nome e progresso, salvos só neste navegador)
@@ -574,7 +588,7 @@ function perfil() {
   const lidas = docs.reduce((n, d) => n + new Set((prog[d.slug] || { vistas: [] }).vistas).size, 0), totalPg = docs.reduce((n, d) => n + d.paginas, 0);
   $("#content").innerHTML = `
     <div class="card perfil-head"><span class="avatar big">${nome ? esc(iniciais()) : ICON.cap}</span>
-      <div class="grow"><h3>${esc(nome || "Visitante")}</h3><p class="muted">Seu nome e seu progresso ficam salvos somente neste navegador. Em outro computador ou celular, o progresso começa do zero.</p></div>
+      <div class="grow"><h3>${esc(nome || "Visitante")}</h3><p class="muted">Seu nome e seu progresso ficam salvos somente neste navegador. Em outro computador ou celular, o progresso começa do zero.${COLETA ? " Seu acesso (nome, vídeos, aulas e materiais abertos) também é registrado para o acompanhamento do treinamento." : ""}</p></div>
       <div class="btns"><button class="btn btn-ghost btn-sm" id="trocaNome">${nome ? "Trocar nome" : "Informar meu nome"}</button><button class="btn btn-ghost btn-sm" id="zeraProg">Apagar meu progresso</button></div></div>
     <div class="kpis">
       ${kpi("c-primary", ICON.play, "Vídeos assistidos", `${vistos.length}/${VIDS.length}`, emVid.length ? `${emVid.length} em andamento` : "assista e marcamos para você")}
@@ -609,11 +623,11 @@ function prepararMateriais(lista) {
     .map((m) => ({ ...m, tags: m.tags || [], ext: String(m.ext || extDe(m.url) || "link").toLowerCase() }));
 }
 const matLink = (m) => `href="${esc(m.url)}" target="_blank" rel="noopener"${m.ext !== "pdf" && !/^https:/.test(m.url) ? " download" : ""}`;
-const matCard = (m) => `<a class="card mat" ${matLink(m)} aria-label="Abrir ${esc(m.titulo)}"><span class="mat-ico">${esc(rotulo(m.ext))}</span>
+const matCard = (m) => `<a class="card mat" data-mat="${esc(m.titulo)}" ${matLink(m)} aria-label="Abrir ${esc(m.titulo)}"><span class="mat-ico">${esc(rotulo(m.ext))}</span>
   <div class="grow"><strong>${esc(m.titulo)}</strong>${m.descricao ? `<p>${esc(m.descricao)}</p>` : ""}
     ${m.tags.length ? `<div class="tags">${m.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
     <span class="meta">${[rotulo(m.ext), tamStr(m.tamanho)].filter(Boolean).join(" · ")}</span></div><span class="mat-dl">${ICON.dl}</span></a>`;
-const resMat = (m) => `<a class="res" ${matLink(m)}><div class="mat-ico" style="width:44px;height:52px;font-size:11px">${esc(rotulo(m.ext))}</div>
+const resMat = (m) => `<a class="res" data-mat="${esc(m.titulo)}" ${matLink(m)}><div class="mat-ico" style="width:44px;height:52px;font-size:11px">${esc(rotulo(m.ext))}</div>
   <div><strong>Material · ${esc(m.titulo)}</strong><p>${esc((m.descricao || "").slice(0, 140))}</p></div></a>`;
 function materiais() {
   titulo("Materiais de <em>apoio</em>", "PDFs, apostilas e arquivos das aulas para consultar e baixar");
@@ -695,7 +709,7 @@ const retomar = (v, p) => (v.m.kind === "youtube" && p.t > 10 && !p.visto ? Math
 let ytCtx = null;
 function ligarYT(v, marcar) {
   ytCtx = null; const f = $("#vFrame iframe"); if (!f || v.m.kind !== "youtube") return;
-  ytCtx = { id: v.id, f, marcar, ult: 0 };
+  ytCtx = { id: v.id, titulo: v.titulo, f, marcar, ult: 0 };
   const oi = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch { /* sem escuta */ } };
   f.addEventListener("load", oi); setTimeout(oi, 1500);
 }
@@ -709,16 +723,17 @@ window.addEventListener("message", (e) => {
     const t = d.info.currentTime, du = d.info.duration;
     if (typeof t === "number" && t > 0) {
       if (Math.abs(t - ytCtx.ult) > 5 && !p.visto) { ytCtx.ult = t; p.t = Math.floor(t); salvarV(); }
-      if (du > 60 && t / du >= 0.9) fim = true;
+      if (du > 60) { const pc = (100 * t) / du; [25, 50, 75].forEach((m) => { if (pc >= m) track("video_marco", ytCtx.titulo, m + "%", true); }); if (pc >= 90) fim = true; }
     }
   }
-  if (fim && !p.visto) { p.visto = true; p.t = 0; salvarV(); ytCtx.marcar(); toast("Vídeo marcado como assistido."); }
+  if (fim && !p.visto) { p.visto = true; p.t = 0; track("video_concluido", ytCtx.titulo, "auto", true); salvarV(); ytCtx.marcar(); toast("Vídeo marcado como assistido."); }
 });
 function videoPlayer(id) {
   const v = vById[id], p = vp(id), i = VIDS.indexOf(v);
   $$(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === "videos"));
   titulo(`Vídeo · <em>${esc(v.titulo)}</em>`, v.descricao || "Vídeo-aula da equipe de manutenção");
   LS.set("trein_ultimo_video", id);
+  track("video_aberto", v.titulo, "", true);
   const outros = VIDS.filter((x) => x !== v);
   const seek = v.m.kind !== "drive";
   const anexos = (Array.isArray(v.materiais) ? v.materiais : []).filter((a) => a && a.url && urlSegura(a.url)).map((a) => ({ nome: a.nome || a.url.split("/").pop(), url: a.url, ext: extDe(a.url) }));
@@ -732,13 +747,13 @@ function videoPlayer(id) {
       ${v.capitulos.length ? `<div class="card"><div class="card-head"><h3>Capítulos</h3></div><div class="card-body">${v.capitulos.map((c) =>
         `<button class="chap" data-s="${c.s}" ${seek ? "" : "disabled"}><b>${esc(c.t)}</b><span>${esc(c.titulo)}</span></button>`).join("")}</div></div>` : ""}
       ${anexos.length ? `<div class="card"><div class="card-head"><h3>Materiais da aula</h3></div><div class="card-body">${anexos.map((a) =>
-        `<a class="anexo-link" ${matLink(a)}><span class="mat-ico">${esc(rotulo(a.ext))}</span><span>${esc(a.nome)}</span></a>`).join("")}</div></div>` : ""}
+        `<a class="anexo-link" data-mat="${esc(a.nome)}" ${matLink(a)}><span class="mat-ico">${esc(rotulo(a.ext))}</span><span>${esc(a.nome)}</span></a>`).join("")}</div></div>` : ""}
       ${outros.length ? `<div class="card"><div class="card-head"><h3>Outros vídeos</h3></div><div class="card-body">${outros.slice(0, 8).map((o) =>
         `<div class="side-vid" data-go="video-${o.id}"><div class="vid-mini">${ICON.play}</div><div><strong>${esc(o.titulo)}</strong>${o.duracao ? `<br><span class="muted">${esc(o.duracao)}</span>` : ""}</div></div>`).join("")}</div></div>` : ""}
     </aside></div>`;
   const marcar = () => { $("#vOk").innerHTML = p.visto ? `${ICON.check}Assistido (desmarcar)` : `${ICON.check}Marcar como assistido`; };
   marcar(); ligarYT(v, marcar);
-  $("#vOk").onclick = () => { p.visto = !p.visto; salvarV(); marcar(); toast(p.visto ? "Vídeo marcado como assistido." : "Marcação removida."); };
+  $("#vOk").onclick = () => { p.visto = !p.visto; if (p.visto) track("video_concluido", v.titulo, "manual", true); salvarV(); marcar(); toast(p.visto ? "Vídeo marcado como assistido." : "Marcação removida."); };
   $("#vVoltar").onclick = () => ir("videos");
   $$("[data-go]").forEach((x) => (x.onclick = () => ir(x.dataset.go)));
   $$(".chap[data-s]").forEach((b) => (b.onclick = () => {
@@ -749,8 +764,11 @@ function videoPlayer(id) {
   if (el) { // arquivo próprio: lembra onde a pessoa parou
     let ult = 0;
     el.addEventListener("loadedmetadata", () => { if (p.t && p.t < el.duration - 5) el.currentTime = p.t; });
-    el.addEventListener("timeupdate", () => { if (Math.abs(el.currentTime - ult) > 5) { ult = el.currentTime; p.t = Math.floor(ult); salvarV(); } });
-    el.addEventListener("ended", () => { p.visto = true; p.t = 0; salvarV(); marcar(); });
+    el.addEventListener("timeupdate", () => {
+      if (Math.abs(el.currentTime - ult) > 5) { ult = el.currentTime; p.t = Math.floor(ult); salvarV(); }
+      if (el.duration > 60) { const pc = (100 * el.currentTime) / el.duration; [25, 50, 75].forEach((m) => { if (pc >= m) track("video_marco", v.titulo, m + "%", true); }); }
+    });
+    el.addEventListener("ended", () => { p.visto = true; p.t = 0; track("video_concluido", v.titulo, "auto", true); salvarV(); marcar(); });
   }
 }
 
@@ -766,6 +784,7 @@ function leitor(slug, n) {
   if (!p.vistas.includes(n)) p.vistas.push(n);
   p.ultima = n; salvarProg();
   LS.set("trein_ultimo", { slug, p: n });
+  track("pagina", d.tipo === "mapas" ? "Mapas de placas" : d.titulo, titPag || n, true);
   if (!$("#viewer") || $("#viewer").dataset.slug !== slug) {
     $("#content").innerHTML = `
       <div class="viewer" id="viewer" data-slug="${slug}">
@@ -811,7 +830,7 @@ function leitor(slug, n) {
   $("#stFoot").textContent = `${vis.size} de ${d.paginas} páginas abertas · use as setas ← → do teclado para trocar de página`;
   const cb = $("#conclBtn");
   cb.innerHTML = p.concluida ? `${ICON.check}Concluída (desmarcar)` : `${ICON.check}Marcar como concluída`;
-  cb.onclick = () => { p.concluida = !p.concluida; salvarProg(); leitor(slug, n); toast(p.concluida ? "Material marcado como concluído." : "Marcação removida."); };
+  cb.onclick = () => { p.concluida = !p.concluida; if (p.concluida) track("aula_concluida", d.titulo); salvarProg(); leitor(slug, n); toast(p.concluida ? "Material marcado como concluído." : "Marcação removida."); };
   aplicarZoom();
   if (n < d.paginas) { const pre = new Image(); pre.src = pgImg(slug, n + 1); }
 }
@@ -844,11 +863,16 @@ fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.
   docs.forEach((d) => (bySlug[d.slug] = d));
   // videos.json e materiais.json são opcionais: se faltar ou tiver erro, o site continua funcionando
   const opc = (arq, chave) => fetch(arq + "?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  return Promise.all([opc("videos.json"), opc("materiais.json")]);
-}).then(([vj, mj]) => {
+  return Promise.all([opc("videos.json"), opc("materiais.json"), opc("config.json")]);
+}).then(([vj, mj, cj]) => {
   prepararVideos(vj && vj.videos);
   prepararMateriais(mj && mj.materiais);
+  if (cj && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(cj.coleta || "")) {
+    COLETA = cj.coleta;
+    $("#nomeModal p").innerHTML = "Usamos o nome para personalizar o site e mostrar as aulas que você já assistiu. Seu progresso fica salvo neste navegador, e <b>o seu acesso (nome, vídeos, aulas e materiais abertos) é registrado para a equipe acompanhar o treinamento</b>.";
+  }
   renderChip(); rota();
+  try { if (!sessionStorage.getItem("trein_sess")) { sessionStorage.setItem("trein_sess", "1"); track("visita", location.hash || "#inicio"); } } catch { track("visita", location.hash || "#inicio", "", true); }
   if (!nome && !LS.get("trein_nome_skip", false)) pedirNome();
 }).catch(() => { $("#content").innerHTML = '<div class="card empty">Não foi possível carregar a lista de aulas. Recarregue a página.</div>'; });
 })();

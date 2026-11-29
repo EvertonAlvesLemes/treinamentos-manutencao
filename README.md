@@ -13,6 +13,8 @@ Site da equipe de manutenção com a aula de UEFI vs BIOS Legado, os 6 bônus de
 - `admin.html`: página de administração dos vídeos (precisa da chave do GitHub).
 - `materiais.json`: lista dos PDFs e arquivos de apoio (página Materiais).
 - `materiais/`: arquivos enviados pela página de administração.
+- `config.json`: endereço da coleta de métricas (preenchido pela aba Métricas da administração).
+- `apps-script/Code.gs`: script do Google que grava os acessos numa planilha.
 - `videos.json`: lista das vídeo-aulas (veja abaixo).
 - `pg/`: páginas em imagem (WebP). `th/`: miniaturas.
 - O progresso de leitura fica salvo no navegador de cada pessoa.
@@ -52,3 +54,8 @@ Se um bloco estiver com link ou título inválido, ele é ignorado e o resto do 
 
 ## Nome e progresso de cada pessoa
 Na primeira visita o site pergunta o nome. O nome aparece na saudação e no topo da página, e o botão com o nome abre **Seu progresso** (vídeos assistidos, páginas lidas, aulas concluídas). Vídeos do YouTube são marcados como assistidos sozinhos (ao chegar em 90% ou terminar) e retomam de onde a pessoa parou. Tudo fica salvo apenas no navegador de cada pessoa (`localStorage`); não há servidor, então quem administra não vê o progresso da equipe.
+
+## Métricas de uso (opcional)
+A aba **Métricas de uso** da página `admin.html` mostra quem acessa o site: pessoas, últimos acessos, vídeos abertos e concluídos, páginas lidas, materiais abertos, buscas e acessos por dia (com exportação em CSV). Os acessos são gravados numa planilha do Google da sua conta por um script (`apps-script/Code.gs`). Para ativar, siga o passo a passo da própria aba (cerca de 5 minutos). Enquanto o `config.json` estiver com `"coleta": ""`, o site não envia nada.
+
+Quando ativo, o site avisa na tela de boas-vindas e na página "Seu progresso" que o acesso é registrado. São registrados: nome informado, um identificador anônimo do aparelho, tipo de aparelho (celular/computador), páginas e vídeos abertos, marcos de 25/50/75% e conclusão de vídeos, materiais abertos e termos pesquisados. Para apagar os dados, apague as linhas da planilha.
