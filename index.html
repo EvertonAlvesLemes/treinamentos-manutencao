@@ -273,6 +273,7 @@ a.side-btn { text-decoration: none; }
 .mat-entry .mat { flex: 1; }
 .mat-entry .mat-assess { align-self: flex-end; margin: 0 14px 14px; }
 .mat-ico { width: 48px; height: 56px; border-radius: 10px; background: var(--hero); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 12px; flex-shrink: 0; letter-spacing: .02em; }
+.mat-capa { width: 86px; height: 122px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--border); background: var(--glass); flex-shrink: 0; box-shadow: 0 8px 18px rgba(11,60,110,.12); }
 .mat .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .mat strong { font-size: 14px; line-height: 1.3; }
 .mat p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
@@ -714,13 +715,13 @@ function prepararMateriais(lista) {
 }
 const matLink = (m) => `href="${esc(m.url)}" target="_blank" rel="noopener"${m.ext !== "pdf" && !/^https:/.test(m.url) ? " download" : ""}`;
 const materialKey = (m) => "material:" + String(m.url || m.titulo).trim();
-const matCard = (m) => `<div class="card mat-entry"><a class="mat" data-mat="${esc(m.titulo)}" ${matLink(m)} aria-label="Abrir ${esc(m.titulo)}"><span class="mat-ico">${esc(rotulo(m.ext))}</span>
+const matCard = (m) => `<div class="card mat-entry"><a class="mat" data-mat="${esc(m.titulo)}" ${matLink(m)} aria-label="Abrir ${esc(m.titulo)}">${m.capa && urlSegura(m.capa) ? `<img class="mat-capa" src="${esc(m.capa)}" alt="Capa de ${esc(m.titulo)}" loading="lazy">` : `<span class="mat-ico">${esc(rotulo(m.ext))}</span>`}
   <div class="grow"><strong>${esc(m.titulo)}</strong>${m.descricao ? `<p>${esc(m.descricao)}</p>` : ""}
     ${m.tags.length ? `<div class="tags">${m.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
     <span class="meta">${[rotulo(m.ext), tamStr(m.tamanho)].filter(Boolean).join(" · ")}</span></div><span class="mat-dl">${ICON.dl}</span></a>
   <div class="action-buttons"><button type="button" class="btn btn-ghost btn-sm mat-concluir" data-concluir="${esc(materialKey(m))}">${unitPassou(materialKey(m)) ? "Concluído" : "Concluir"}</button>
   <button type="button" class="btn btn-primary btn-sm mat-assess" data-assess="${esc(materialKey(m))}" ${unitPassou(materialKey(m)) ? "disabled" : ""}>${unitPassou(materialKey(m)) ? "Aprovado" : "Concluir e fazer avaliação"}</button></div></div>`;
-const resMat = (m) => `<div class="res mat-res"><a class="mat-res-link" data-mat="${esc(m.titulo)}" ${matLink(m)}><div class="mat-ico" style="width:44px;height:52px;font-size:11px">${esc(rotulo(m.ext))}</div>
+const resMat = (m) => `<div class="res mat-res"><a class="mat-res-link" data-mat="${esc(m.titulo)}" ${matLink(m)}>${m.capa && urlSegura(m.capa) ? `<img class="mat-capa" src="${esc(m.capa)}" alt="" loading="lazy" style="width:44px;height:62px">` : `<div class="mat-ico" style="width:44px;height:52px;font-size:11px">${esc(rotulo(m.ext))}</div>`}
   <div><strong>Material · ${esc(m.titulo)}</strong><p>${esc((m.descricao || "").slice(0, 140))}</p></div></a>
   <div class="action-buttons"><button type="button" class="btn btn-ghost btn-sm" data-concluir="${esc(materialKey(m))}">${unitPassou(materialKey(m)) ? "Concluído" : "Concluir"}</button>
   <button type="button" class="btn btn-primary btn-sm" data-assess="${esc(materialKey(m))}" ${unitPassou(materialKey(m)) ? "disabled" : ""}>${unitPassou(materialKey(m)) ? "Aprovado" : "Concluir e fazer avaliação"}</button></div></div>`;
