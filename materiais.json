@@ -3,6 +3,7 @@
     {
       "titulo": "Parte 01 - Segurança e fundamentos",
       "url": "materiais/parte-01-seguranca-e-fundamentos.pdf",
+      "capa": "materiais/capas/parte-01-seguranca-e-fundamentos.webp",
       "ext": "pdf",
       "descricao": "Segurança, preparação da bancada e uso seguro dos instrumentos",
       "tamanho": 5497996,
@@ -12,6 +13,7 @@
     {
       "titulo": "Parte 02 - Componentes, resistores e capacitores",
       "url": "materiais/parte-02-componentes-resistores-e-capacitores.pdf",
+      "capa": "materiais/capas/parte-02-componentes-resistores-e-capacitores.webp",
       "ext": "pdf",
       "descricao": "Identificação e aplicação de componentes passivos",
       "tamanho": 8487270,
@@ -21,6 +23,7 @@
     {
       "titulo": "Parte 03 - Diodos, transistores e circuitos integrados",
       "url": "materiais/parte-03-diodos-transistores-e-circuitos-integrados.pdf",
+      "capa": "materiais/capas/parte-03-diodos-transistores-e-circuitos-integrados.webp",
       "ext": "pdf",
       "descricao": "Biblioteca visual de semicondutores e circuitos integrados",
       "tamanho": 10070096,
@@ -30,6 +33,7 @@
     {
       "titulo": "Parte 04 - Instrumentos, fontes e reguladores",
       "url": "materiais/parte-04-instrumentos-fontes-e-reguladores.pdf",
+      "capa": "materiais/capas/parte-04-instrumentos-fontes-e-reguladores.webp",
       "ext": "pdf",
       "descricao": "Uso de instrumentos, fontes de bancada e reguladores",
       "tamanho": 10081943,
@@ -39,6 +43,7 @@
     {
       "titulo": "Parte 05 - Conectores, placas e diagnóstico",
       "url": "materiais/parte-05-conectores-placas-e-diagnostico.pdf",
+      "capa": "materiais/capas/parte-05-conectores-placas-e-diagnostico.webp",
       "ext": "pdf",
       "descricao": "Conectores, organização de placas e rastreamento de falhas",
       "tamanho": 10022761,
@@ -48,6 +53,7 @@
     {
       "titulo": "Bônus 01 - Checklist visual de diagnóstico eletrônico",
       "url": "materiais/bonus-01-checklist-visual-de-diagnostico-eletronico.pdf",
+      "capa": "materiais/capas/bonus-01-checklist-visual-de-diagnostico-eletronico.webp",
       "ext": "pdf",
       "descricao": "Checklist prático para inspeção, reparo e validação",
       "tamanho": 5352349,
@@ -57,6 +63,7 @@
     {
       "titulo": "Bônus 02 - Tabela rápida de componentes eletrônicos",
       "url": "materiais/bonus-02-tabela-rapida-de-componentes-eletronicos.pdf",
+      "capa": "materiais/capas/bonus-02-tabela-rapida-de-componentes-eletronicos.webp",
       "ext": "pdf",
       "descricao": "Consulta rápida de componentes, símbolos e características",
       "tamanho": 11439800,
@@ -66,6 +73,7 @@
     {
       "titulo": "Bônus 03 - Guia visual de medições com multímetro",
       "url": "materiais/bonus-03-guia-visual-de-medicoes-com-multimetro.pdf",
+      "capa": "materiais/capas/bonus-03-guia-visual-de-medicoes-com-multimetro.webp",
       "ext": "pdf",
       "descricao": "Guia visual para tensões, correntes, resistências e outros testes",
       "tamanho": 18588202,
@@ -75,6 +83,7 @@
     {
       "titulo": "Bônus 04 - Calculadora prática de eletrônica",
       "url": "materiais/bonus-04-calculadora-pratica-de-eletronica.pdf",
+      "capa": "materiais/capas/bonus-04-calculadora-pratica-de-eletronica.webp",
       "ext": "pdf",
       "descricao": "Calculadora visual para Lei de Ohm, associações e circuitos",
       "tamanho": 6429224,
