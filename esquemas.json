@@ -179,6 +179,18 @@
       "tamanho": 2742479,
       "tags": [],
       "data": "2026-11-30"
+    },
+    {
+      "titulo": "Thinkpad T490S NM B891 (BDV)(TVW)",
+      "fabricante": "",
+      "modelo": "Thinkpad T490S NM B891 (BDV)(TVW)",
+      "codigoPlaca": "NM-B891",
+      "descricao": "",
+      "url": "esquemas/thinkpad-t490s-nm-b891-bdv-tvw.tvw",
+      "ext": "tvw",
+      "tamanho": 6592320,
+      "tags": [],
+      "data": "2026-11-30"
     }
   ]
 }
