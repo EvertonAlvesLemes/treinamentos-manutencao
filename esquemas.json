@@ -167,6 +167,18 @@
       "tamanho": 6900483,
       "tags": [],
       "data": "2026-11-30"
+    },
+    {
+      "titulo": "THINKPAD T470 DT473 NM B071 REV 1.0 PDF",
+      "fabricante": "",
+      "modelo": "THINKPAD T470 DT473 NM B071 REV 1.0 PDF",
+      "codigoPlaca": "NM-B071",
+      "descricao": "",
+      "url": "esquemas/thinkpad-t470-dt473-nm-b071-rev-1-0-pdf.pdf",
+      "ext": "pdf",
+      "tamanho": 2742479,
+      "tags": [],
+      "data": "2026-11-30"
     }
   ]
 }
