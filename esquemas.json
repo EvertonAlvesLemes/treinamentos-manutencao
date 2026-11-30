@@ -119,6 +119,18 @@
       "tamanho": 14328668,
       "tags": [],
       "data": "2026-11-30"
+    },
+    {
+      "titulo": "T14 G3 NM E981 BOARDVIEW (.TVW)",
+      "fabricante": "",
+      "modelo": "T14 G3 NM E981 BOARDVIEW (.TVW)",
+      "codigoPlaca": "NM-E981",
+      "descricao": "",
+      "url": "esquemas/t14-g3-nm-e981-boardview-tvw.tvw",
+      "ext": "tvw",
+      "tamanho": 14607812,
+      "tags": [],
+      "data": "2026-11-30"
     }
   ]
 }
