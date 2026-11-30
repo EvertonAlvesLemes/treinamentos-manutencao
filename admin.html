@@ -206,9 +206,9 @@ ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1
     <div id="abaE" class="hidden" style="display:grid;gap:16px">
       <section class="card" id="formCardE">
         <h2 id="eTitForm">Adicionar esquema</h2>
-        <p class="hint">Envie diagramas elétricos em PDF ou imagem. O site e o repositório são públicos: publique somente arquivos autorizados para compartilhamento; não envie materiais confidenciais. Para abrir Boardviews locais (.TVW, .BRD e .CAD), use o BoardRipper Lite na página Esquemas.</p>
-        <label for="eArquivo">Arquivo do esquema <small>(PDF, JPG, PNG ou WebP — até 50 MB)</small></label>
-        <input id="eArquivo" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp">
+        <p class="hint">Envie diagramas em PDF, imagens ou Boardviews (.TVW, .BRD e .CAD). O site e o repositório são públicos: publique somente arquivos autorizados para compartilhamento; não envie materiais confidenciais. O BoardRipper Lite na página Esquemas pode abrir Boardviews no seu computador.</p>
+        <label for="eArquivo">Arquivo do esquema <small>(PDF, imagem, TVW, BRD ou CAD — até 50 MB)</small></label>
+        <input id="eArquivo" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.tvw,.brd,.cad">
         <label for="eTitulo">Título *</label>
         <input id="eTitulo" type="text" placeholder="Ex.: Esquema elétrico Dell Inspiron 5520">
         <div class="row">
@@ -223,6 +223,18 @@ ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1
         <textarea id="eDescricao" placeholder="Informações úteis sobre a revisão ou o conteúdo do esquema"></textarea>
         <div class="actions"><button id="eSalvar">Publicar esquema</button><button class="sec hidden" id="eCancelar">Cancelar edição</button></div>
         <div id="eMsg"></div>
+      </section>
+      <section class="card">
+        <h2>Adicionar vários esquemas</h2>
+        <p class="hint">Selecione vários arquivos ou uma pasta. Os envios são feitos um por vez; título e dados podem ser ajustados antes de publicar. Só continue se tiver autorização para compartilhar publicamente cada arquivo.</p>
+        <div class="row">
+          <div><label for="eArquivosLote">Selecionar vários arquivos</label><input id="eArquivosLote" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.tvw,.brd,.cad"></div>
+          <div><label for="ePastaLote">Ou selecionar uma pasta (PDF/Boardview)</label><input id="ePastaLote" type="file" multiple webkitdirectory accept=".pdf,.tvw,.brd,.cad"></div>
+        </div>
+        <div id="eLoteLista" style="display:grid;gap:10px;margin-top:12px"></div>
+        <label style="display:flex;align-items:flex-start;gap:8px;margin-top:12px"><input id="eLoteConfirmar" type="checkbox" style="width:auto;margin-top:3px">Confirmo que tenho autorização para publicar publicamente todos os arquivos selecionados.</label>
+        <div class="actions"><button id="eLoteSalvar" disabled>Publicar arquivos selecionados</button></div>
+        <div id="eLoteMsg"></div>
       </section>
       <section class="card">
         <h2>Esquemas publicados <span class="hint" id="contE"></span></h2>
@@ -548,6 +560,105 @@ async function acaoMConfirmada(i) {
 
 // ============================================================ ESQUEMAS DE NOTEBOOKS
 const EXT_ESQUEMA = ["pdf", "jpg", "jpeg", "png", "webp"];
+const EXT_LOTE_ESQUEMA = [...EXT_ESQUEMA, "tvw", "brd", "cad"];
+let loteEsquemas = [], ignoradosLote = 0;
+const nomeLegivel = (s) => String(s || "").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+function dadosLoteEsquema(file) {
+  const caminho = file.webkitRelativePath || file.name;
+  const partes = caminho.split("/").filter(Boolean);
+  const tituloArquivo = nomeLegivel(file.name);
+  const pasta = partes.length > 1 ? nomeLegivel(partes[partes.length - 2]) : "";
+  const pastaUtil = pasta && !/^(arquivos?|esquemas?|boardviews?)$/i.test(pasta);
+  const titulo = pastaUtil ? `${pasta} — ${tituloArquivo}` : tituloArquivo;
+  const texto = `${caminho} ${titulo}`.toLowerCase();
+  const fabricantes = ["Lenovo", "Dell", "Acer", "Asus", "HP", "Samsung", "Positivo", "MSI"];
+  const fabricante = fabricantes.find((nome) => new RegExp(`\\b${nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(texto)) || "";
+  const codigo = /(NM[-_][A-Z0-9]{3,}|LA[-_][A-Z0-9]{3,}|DA0[A-Z0-9]{4,})/i.exec(texto);
+  return { file, titulo, fabricante, modelo: pastaUtil ? pasta : tituloArquivo, codigoPlaca: codigo ? codigo[0].replace(/_/g, "-").toUpperCase() : "", url: "" };
+}
+function desenharLoteEsquemas() {
+  $("#eLoteLista").innerHTML = loteEsquemas.map((item, i) => `<div class="item" style="display:block">
+    <strong>${esc(item.file.webkitRelativePath || item.file.name)} <span class="hint">(${esc(tam(item.file.size))})</span></strong>
+    <div class="row" style="margin-top:8px">
+      <input data-lote-campo="titulo" data-lote-i="${i}" aria-label="Título do arquivo ${esc(item.file.name)}" placeholder="Título" value="${esc(item.titulo)}">
+      <input data-lote-campo="fabricante" data-lote-i="${i}" aria-label="Fabricante do arquivo ${esc(item.file.name)}" placeholder="Fabricante" value="${esc(item.fabricante)}">
+      <input data-lote-campo="modelo" data-lote-i="${i}" aria-label="Modelo do arquivo ${esc(item.file.name)}" placeholder="Modelo" value="${esc(item.modelo)}">
+      <input data-lote-campo="codigoPlaca" data-lote-i="${i}" aria-label="Código da placa do arquivo ${esc(item.file.name)}" placeholder="Código da placa (opcional)" value="${esc(item.codigoPlaca)}">
+    </div>
+  </div>`).join("");
+  $("#eLoteSalvar").disabled = ocupado || !loteEsquemas.length;
+  $("#eLoteLista").querySelectorAll("[data-lote-campo]").forEach((input) => {
+    input.disabled = ocupado;
+    input.addEventListener("input", () => { loteEsquemas[Number(input.dataset.loteI)][input.dataset.loteCampo] = input.value; });
+  });
+}
+function selecionarLoteEsquemas(files, pasta = false) {
+  const permitidas = pasta ? ["pdf", "tvw", "brd", "cad"] : EXT_LOTE_ESQUEMA;
+  const selecionados = Array.from(files || []);
+  const invalidos = selecionados.filter((file) => !permitidas.includes(extDe(file.name)) || file.size > MAX_MB * 1048576);
+  ignoradosLote = invalidos.length;
+  loteEsquemas = selecionados.filter((file) => permitidas.includes(extDe(file.name)) && file.size <= MAX_MB * 1048576).map(dadosLoteEsquema);
+  desenharLoteEsquemas();
+  const partes = [];
+  if (loteEsquemas.length) partes.push(`${loteEsquemas.length} arquivo(s) pronto(s).`);
+  if (invalidos.length) partes.push(`${invalidos.length} ignorado(s): use PDF, TVW, BRD ou CAD na seleção de pasta; arquivos individuais também aceitam imagens. Limite de 50 MB por arquivo.`);
+  msg($("#eLoteMsg"), loteEsquemas.length ? "info" : "err", partes.join(" ") || "Selecione arquivos de esquema.");
+}
+$("#eArquivosLote").addEventListener("change", (event) => {
+  $("#ePastaLote").value = "";
+  selecionarLoteEsquemas(event.target.files);
+});
+$("#ePastaLote").addEventListener("change", (event) => {
+  $("#eArquivosLote").value = "";
+  selecionarLoteEsquemas(event.target.files, true);
+});
+$("#eLoteSalvar").onclick = async () => {
+  if (ocupado) return;
+  if (!loteEsquemas.length) return msg($("#eLoteMsg"), "err", "Selecione pelo menos um arquivo válido.");
+  if (!$("#eLoteConfirmar").checked) return msg($("#eLoteMsg"), "err", "Confirme que todos os arquivos podem ser compartilhados publicamente.");
+  const semTitulo = loteEsquemas.find((item) => !item.titulo.trim());
+  if (semTitulo) return msg($("#eLoteMsg"), "err", `Informe o título de ${semTitulo.file.name}.`);
+  ocupar(true);
+  $("#eArquivosLote").disabled = $("#ePastaLote").disabled = $("#eLoteConfirmar").disabled = true;
+  let concluidos = 0;
+  let mensagemFalha = "";
+  try {
+    while (concluidos < loteEsquemas.length) {
+      const item = loteEsquemas[concluidos], anterior = ST.e.lista.slice();
+      let url = item.url;
+      try {
+        if (!url) {
+          msg($("#eLoteMsg"), "info", `Enviando ${concluidos + 1}/${loteEsquemas.length}: ${item.file.name}`);
+          url = await enviarArquivo("esquemas", item.file, slug(item.titulo));
+          item.url = url;
+        }
+        const ext = extDe(item.file.name);
+        ST.e.lista.push({ titulo: item.titulo.trim(), fabricante: item.fabricante.trim(), modelo: item.modelo.trim(), codigoPlaca: item.codigoPlaca.trim(), descricao: "", url, ext, tamanho: item.file.size, tags: [], data: new Date().toISOString().slice(0, 10) });
+        await gravar("e", `Adiciona esquema: ${item.titulo.trim()}`);
+        concluidos++;
+      } catch (e) {
+        ST.e.lista = anterior;
+        const detalhe = item.url ? ` O arquivo foi enviado ao GitHub, mas não consegui salvar os dados dele. Recarregue a administração antes de tentar novamente. ${erroAmigavel(e)}` : erroAmigavel(e);
+        mensagemFalha = `Falha no arquivo ${item.file.name}.${detalhe}`;
+        break;
+      }
+    }
+    if (concluidos) loteEsquemas.splice(0, concluidos);
+    if (!loteEsquemas.length) {
+      $("#eArquivosLote").value = $("#ePastaLote").value = "";
+      $("#eLoteConfirmar").checked = false;
+      msg($("#eLoteMsg"), "ok", `${concluidos} esquema(s) publicado(s). ${ignoradosLote ? `${ignoradosLote} arquivo(s) inválido(s) foram ignorados. ` : ""}O site atualiza em 1 a 2 minutos.`);
+    } else if (mensagemFalha) {
+      msg($("#eLoteMsg"), "err", `${concluidos ? `${concluidos} esquema(s) publicado(s). ` : ""}${mensagemFalha}`);
+    } else if (concluidos) {
+      msg($("#eLoteMsg"), "info", `${concluidos} esquema(s) publicado(s); os demais continuam na lista para corrigir ou tentar depois.`);
+    }
+  } finally {
+    $("#eArquivosLote").disabled = $("#ePastaLote").disabled = $("#eLoteConfirmar").disabled = false;
+    ocupar(false);
+    desenharLoteEsquemas();
+  }
+};
 const limparE = () => {
   ["eArquivo", "eTitulo", "eFabricante", "eModelo", "eCodigo", "eTags", "eDescricao"].forEach((i) => ($("#" + i).value = ""));
   ST.e.edit = -1; $("#eTitForm").textContent = "Adicionar esquema"; $("#eSalvar").textContent = "Publicar esquema"; $("#eCancelar").classList.add("hidden");
@@ -565,7 +676,7 @@ $("#eSalvar").onclick = async () => {
   if (!titulo || !fabricante || !modelo) return msg($("#eMsg"), "err", "Preencha o título, fabricante e modelo.");
   if (!f && !anterior) return msg($("#eMsg"), "err", "Escolha o arquivo do esquema.");
   try {
-    if (f) { validarArquivo(f); if (!EXT_ESQUEMA.includes(extDe(f.name))) throw new Error("Envie um esquema em PDF, JPG, PNG ou WebP."); }
+    if (f) { if (!EXT_LOTE_ESQUEMA.includes(extDe(f.name))) throw new Error("Envie um esquema em PDF, JPG, PNG, WebP, TVW, BRD ou CAD."); if (f.size > MAX_MB * 1048576) throw new Error(`${f.name} tem ${tam(f.size)}. O limite aqui é ${MAX_MB} MB.`); }
   } catch (e) { return msg($("#eMsg"), "err", e.message); }
   ocupar(true); const copia = S.lista.slice();
   try {

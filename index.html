@@ -606,7 +606,7 @@ function mapas() {
 // ------------------------------------------------ Esquemas de notebooks
 let ESQUEMAS = [], filtroFabricanteEsquema = "", buscaEsquema = "";
 function prepararEsquemas(lista) {
-  ESQUEMAS = (Array.isArray(lista) ? lista : []).filter((e) => e && e.titulo && urlSegura(e.url) && ["pdf", "png", "jpg", "jpeg", "webp"].includes(String(e.ext || extDe(e.url)).toLowerCase()))
+  ESQUEMAS = (Array.isArray(lista) ? lista : []).filter((e) => e && e.titulo && urlSegura(e.url) && ["pdf", "png", "jpg", "jpeg", "webp", "tvw", "brd", "cad"].includes(String(e.ext || extDe(e.url)).toLowerCase()))
     .map((e) => ({ ...e, fabricante: String(e.fabricante || "").trim(), modelo: String(e.modelo || "").trim(), codigoPlaca: String(e.codigoPlaca || "").trim(), descricao: String(e.descricao || "").trim(), ext: String(e.ext || extDe(e.url) || "").toLowerCase(), tags: Array.isArray(e.tags) ? e.tags : [] }));
 }
 const esquemaCard = (e) => `<article class="card schematic">
