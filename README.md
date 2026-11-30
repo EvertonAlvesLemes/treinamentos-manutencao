@@ -24,7 +24,9 @@ Site da equipe de manutenção com a aula de UEFI vs BIOS Legado, os 6 bônus de
 ## Como adicionar vídeo-aulas
 **Jeito fácil:** abra `/admin.html` no site (ex.: `https://evertonalveslemes.github.io/treinamentos-manutencao/admin.html`), entre com a chave do GitHub e use o formulário. Dá para colar links de vídeo, enviar arquivos, anexar PDFs e planilhas a cada aula, publicar materiais avulsos (aba Materiais), editar, reordenar e excluir.
 
-Na aba **Esquemas**, envie diagramas em PDF ou imagem e informe fabricante e modelo; o código da placa e as tags são opcionais. A página **Esquemas de notebooks** permite buscar por marca, modelo ou código. Esses arquivos usam um catálogo separado de `materiais.json`.
+Na aba **Esquemas**, envie somente arquivos que podem ser publicados: o repositório e o site são públicos. Informe fabricante e modelo; o código da placa e as tags são opcionais. A página **Esquemas de notebooks** permite buscar por marca, modelo ou código. Esses arquivos usam um catálogo separado de `materiais.json`.
+
+Para abrir PDFs e Boardviews `.tvw`, `.brd` e `.cad` que ainda estão no computador, a página oferece o [BoardRipper Lite](https://www.ripperdoc.de/boardripper/web/). Ele funciona no navegador com seleção local de arquivos; segundo o projeto, o modo Lite não envia os arquivos para um servidor.
 
 **Jeito manual:** Edite o arquivo `videos.json` (pode ser direto no site do GitHub, pelo lápis ✏️) e acrescente um bloco para cada vídeo:
 

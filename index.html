@@ -618,9 +618,13 @@ const esquemaCard = (e) => `<article class="card schematic">
   <div class="schematic-actions"><a class="btn btn-primary btn-sm" href="${esc(e.url)}" target="_blank" rel="noopener" data-mat="${esc(e.titulo)}">Abrir esquema</a></div>
 </article>`;
 function esquemas() {
-  titulo("Esquemas de <em>notebooks</em>", "Consulte diagramas elétricos por fabricante, modelo ou código da placa");
+  titulo("Esquemas de <em>notebooks</em>", "Consulte diagramas elétricos e abra Boardviews do seu computador");
   const fabricantes = [...new Set(ESQUEMAS.map((e) => e.fabricante).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  $("#content").innerHTML = `<div class="card" style="padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+  $("#content").innerHTML = `<div class="card" style="padding:16px 18px;margin-bottom:14px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <div style="flex:1;min-width:240px"><h3 style="margin:0 0 4px;font-size:15px">Visualizar arquivos do seu computador</h3>
+      <p class="muted" style="margin:0;font-size:13px">Abra PDFs e Boardviews .TVW, .BRD ou .CAD no BoardRipper Lite. O projeto informa que os arquivos são processados localmente no navegador; não são enviados para a Central.</p></div>
+    <a class="btn btn-primary btn-sm" href="https://www.ripperdoc.de/boardripper/web/" target="_blank" rel="noopener noreferrer">Abrir visualizador online</a>
+  </div><div class="card" style="padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
     <label class="search" for="esquemaBusca" style="max-width:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input id="esquemaBusca" type="search" placeholder="Buscar marca, modelo ou código (ex.: Dell, 5520, LA-8241P)" value="${esc(buscaEsquema)}"></label>
     <select id="esquemaFabricante" aria-label="Filtrar por fabricante"><option value="">Todos os fabricantes</option>${fabricantes.map((f) => `<option value="${esc(f)}" ${filtroFabricanteEsquema === f ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>
