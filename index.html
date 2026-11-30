@@ -180,6 +180,14 @@ a.side-btn { text-decoration: none; }
 .map div { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px; }
 .map strong { font-size: 12.5px; line-height: 1.35; }
 .map span { font-size: 11.5px; color: var(--muted); }
+.schematics { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; }
+.schematic { display:flex; flex-direction:column; gap:10px; }
+.schematic-head { display:flex; align-items:flex-start; gap:12px; }
+.schematic-icon { width:48px; height:56px; flex-shrink:0; border-radius:10px; background:var(--hero); color:#fff; display:grid; place-items:center; font-size:11px; font-weight:800; }
+.schematic h3 { margin:0; font-size:14px; line-height:1.35; }
+.schematic p { margin:4px 0 0; color:var(--muted); font-size:12.5px; }
+.schematic-meta { display:flex; flex-wrap:wrap; gap:6px; }
+.schematic-actions { margin-top:auto; display:flex; justify-content:flex-end; }
 
 /* busca */
 .results { display: flex; flex-direction: column; }
@@ -341,6 +349,7 @@ a.res { text-decoration: none; color: inherit; }
     <a href="#inicio" data-page="inicio" data-label="Início" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></a>
     <a href="#aulas" data-page="aulas" data-label="Aulas e bônus" aria-label="Aulas e bônus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></a>
     <a href="#mapas" data-page="mapas" data-label="Mapas de placas" aria-label="Mapas de placas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg></a>
+    <a href="#esquemas" data-page="esquemas" data-label="Esquemas de notebooks" aria-label="Esquemas de notebooks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg></a>
     <a href="#videos" data-page="videos" data-label="Vídeo-aulas" aria-label="Vídeo-aulas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></a>
     <a href="#materiais" data-page="materiais" data-label="Materiais (PDFs)" aria-label="Materiais (PDFs)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></a>
     <a href="#busca" data-page="busca" data-label="Buscar no conteúdo" aria-label="Buscar no conteúdo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></a>
@@ -465,7 +474,7 @@ function rota() {
   if (m && bySlug[m[1]]) return leitor(m[1], Number(m[2]));
   const mv = /^video-([a-z0-9-]+)$/.exec(h);
   if (mv && vById[mv[1]]) return videoPlayer(mv[1]);
-  const pg = { inicio, aulas, mapas, videos, materiais, perfil, busca }[h] || inicio;
+  const pg = { inicio, aulas, mapas, esquemas, videos, materiais, perfil, busca }[h] || inicio;
   $$(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.page === (pg === inicio ? "inicio" : h)));
   pg();
 }
@@ -594,15 +603,51 @@ function mapas() {
   draw();
 }
 
+// ------------------------------------------------ Esquemas de notebooks
+let ESQUEMAS = [], filtroFabricanteEsquema = "", buscaEsquema = "";
+function prepararEsquemas(lista) {
+  ESQUEMAS = (Array.isArray(lista) ? lista : []).filter((e) => e && e.titulo && urlSegura(e.url) && ["pdf", "png", "jpg", "jpeg", "webp"].includes(String(e.ext || extDe(e.url)).toLowerCase()))
+    .map((e) => ({ ...e, fabricante: String(e.fabricante || "").trim(), modelo: String(e.modelo || "").trim(), codigoPlaca: String(e.codigoPlaca || "").trim(), descricao: String(e.descricao || "").trim(), ext: String(e.ext || extDe(e.url) || "").toLowerCase(), tags: Array.isArray(e.tags) ? e.tags : [] }));
+}
+const esquemaCard = (e) => `<article class="card schematic">
+  <div class="schematic-head"><span class="schematic-icon">${esc(rotulo(e.ext))}</span><div><h3>${esc(e.titulo)}</h3>
+    <p>${[e.fabricante, e.modelo].filter(Boolean).map(esc).join(" · ") || "Modelo não informado"}</p></div></div>
+  ${e.codigoPlaca ? `<div class="schematic-meta"><span class="tag">Placa: ${esc(e.codigoPlaca)}</span></div>` : ""}
+  ${e.descricao ? `<p>${esc(e.descricao)}</p>` : ""}
+  ${e.tags.length ? `<div class="tags">${e.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
+  <div class="schematic-actions"><a class="btn btn-primary btn-sm" href="${esc(e.url)}" target="_blank" rel="noopener" data-mat="${esc(e.titulo)}">Abrir esquema</a></div>
+</article>`;
+function esquemas() {
+  titulo("Esquemas de <em>notebooks</em>", "Consulte diagramas elétricos por fabricante, modelo ou código da placa");
+  const fabricantes = [...new Set(ESQUEMAS.map((e) => e.fabricante).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  $("#content").innerHTML = `<div class="card" style="padding:14px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <label class="search" for="esquemaBusca" style="max-width:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="esquemaBusca" type="search" placeholder="Buscar marca, modelo ou código (ex.: Dell, 5520, LA-8241P)" value="${esc(buscaEsquema)}"></label>
+    <select id="esquemaFabricante" aria-label="Filtrar por fabricante"><option value="">Todos os fabricantes</option>${fabricantes.map((f) => `<option value="${esc(f)}" ${filtroFabricanteEsquema === f ? "selected" : ""}>${esc(f)}</option>`).join("")}</select>
+    <span class="muted" id="esquemaCont"></span>
+  </div><div class="schematics" id="esquemaGrid"></div>`;
+  const draw = () => {
+    const q = semAcento(buscaEsquema.trim());
+    const lista = ESQUEMAS.filter((e) => (!filtroFabricanteEsquema || e.fabricante === filtroFabricanteEsquema)
+      && (!q || semAcento([e.titulo, e.fabricante, e.modelo, e.codigoPlaca, e.descricao, e.tags.join(" ")].join(" ")).includes(q)));
+    $("#esquemaGrid").innerHTML = lista.map(esquemaCard).join("") || `<div class="card empty" style="grid-column:1/-1">${ESQUEMAS.length ? `Nenhum esquema encontrado para “${esc(buscaEsquema)}”.` : `Ainda não há esquemas cadastrados. Eles serão adicionados aqui quando publicados pela administração.<br><br><a class="btn btn-primary btn-sm" href="admin.html">Abrir administração</a>`}</div>`;
+    $("#esquemaCont").textContent = `${lista.length} esquema(s)`;
+  };
+  $("#esquemaBusca").oninput = (e) => { buscaEsquema = e.target.value; draw(); };
+  $("#esquemaFabricante").onchange = (e) => { filtroFabricanteEsquema = e.target.value; draw(); };
+  draw();
+}
+
 // ------------------------------------------------ Busca no conteúdo
 let termo = "";
 const semAcento = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 function busca() {
-  titulo("Buscar no <em>conteúdo</em>", "Procura em todas as páginas das aulas, dos bônus e nos títulos dos mapas");
+  titulo("Buscar no <em>conteúdo</em>", "Procura em aulas, bônus, mapas, vídeo-aulas, materiais e esquemas");
   $("#topSearch").value = termo;
   const t = semAcento(termo.trim());
   let res = [];
   const resM = t.length >= 2 ? MATS.filter((m) => semAcento([m.titulo, m.descricao || "", m.tags.join(" ")].join(" ")).includes(t)) : [];
+  const resE = t.length >= 2 ? ESQUEMAS.filter((e) => semAcento([e.titulo, e.fabricante, e.modelo, e.codigoPlaca, e.descricao, e.tags.join(" ")].join(" ")).includes(t)) : [];
   const resV = t.length >= 2 ? VIDS.filter((v) => semAcento([v.titulo, v.descricao || "", v.tags.join(" "), v.capitulos.map((c) => c.titulo).join(" ")].join(" ")).includes(t)) : [];
   if (t.length >= 2) docs.forEach((d) => d.texto.forEach((txt, i) => {
     const s = semAcento(txt), k = s.indexOf(t);
@@ -611,8 +656,8 @@ function busca() {
       res.push({ d, p: i + 1, trecho: (ini ? "…" : "") + esc(txt.slice(ini, k)) + "<mark>" + esc(txt.slice(k, k + t.length)) + "</mark>" + esc(txt.slice(k + t.length, fim)) + (fim < txt.length ? "…" : "") });
     }
   }));
-  $("#content").innerHTML = `<div class="card"><div class="card-head"><h3>${t.length < 2 ? "Digite pelo menos 2 letras na busca acima" : `${res.length + resV.length + resM.length} resultado(s) para "${esc(termo)}"`}</h3></div>
-    <div class="results" style="margin-top:8px">${resV.map(resVid).join("") + resM.map(resMat).join("") + res.slice(0, 200).map((r) => `<div class="res" data-go="ler-${r.d.slug}-${r.p}">
+  $("#content").innerHTML = `<div class="card"><div class="card-head"><h3>${t.length < 2 ? "Digite pelo menos 2 letras na busca acima" : `${res.length + resV.length + resM.length + resE.length} resultado(s) para "${esc(termo)}"`}</h3></div>
+    <div class="results" style="margin-top:8px">${resV.map(resVid).join("") + resM.map(resMat).join("") + resE.map((e) => `<a class="res mat-res-link" data-mat="${esc(e.titulo)}" href="${esc(e.url)}" target="_blank" rel="noopener"><span class="mat-ico">${esc(rotulo(e.ext))}</span><div><strong>Esquema · ${esc(e.titulo)}</strong><p>${esc([e.fabricante, e.modelo, e.codigoPlaca].filter(Boolean).join(" · "))}</p></div></a>`).join("") + res.slice(0, 200).map((r) => `<div class="res" data-go="ler-${r.d.slug}-${r.p}">
       <img src="${thImg(r.d.slug, r.p)}" alt=""><div><strong>${esc(r.d.num)} · ${esc(r.d.titulo)} · página ${r.p}</strong><p>${r.trecho}</p></div></div>`).join("")
       || (t.length >= 2 ? `<div class="empty">Nada encontrado. Tente outro termo, como o código da placa (LA-8241P), o sinal (VCORE, ALW) ou o sintoma ("não liga").</div>` : "")}</div></div>`;
   $$("[data-go]").forEach((x) => (x.onclick = () => ir(x.dataset.go)));
@@ -704,7 +749,7 @@ function perfil() {
 // ------------------------------------------------ Materiais (PDFs e arquivos)
 // Cadastro em materiais.json (ou pela página admin.html)
 let MATS = [], filtroMat = "";
-const urlSegura = (u) => /^(https:\/\/|materiais\/|videos\/)[^\s"'<>]+$/i.test(String(u || "").trim());
+const urlSegura = (u) => /^(https:\/\/|materiais\/|videos\/|esquemas\/)[^\s"'<>]+$/i.test(String(u || "").trim());
 const extDe = (u) => (/\.([a-z0-9]{2,5})$/i.exec(String(u || "").split(/[?#]/)[0]) || [, ""])[1].toLowerCase();
 const ROT = { pdf: "PDF", doc: "DOC", docx: "DOC", xls: "XLS", xlsx: "XLS", csv: "CSV", ppt: "PPT", pptx: "PPT", zip: "ZIP", rar: "ZIP", "7z": "ZIP", txt: "TXT", png: "IMG", jpg: "IMG", jpeg: "IMG", webp: "IMG" };
 const rotulo = (ext) => ROT[ext] || (ext && ext !== "link" ? ext.toUpperCase().slice(0, 4) : "LINK");
@@ -1250,12 +1295,13 @@ fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.
   const ordem = ["aula-uefi", "bonus-01", "bonus-02", "bonus-03", "bonus-04", "bonus-05", "bonus-06", "mapas"];
   docs = ordem.map((s) => j.docs.find((d) => d.slug === s)).filter(Boolean);
   docs.forEach((d) => (bySlug[d.slug] = d));
-  // videos.json e materiais.json são opcionais: se faltar ou tiver erro, o site continua funcionando
+  // Os catálogos de vídeos, materiais e esquemas são opcionais: o site continua funcionando se faltarem ou tiverem erro
   const opc = (arq, chave) => fetch(arq + "?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  return Promise.all([opc("videos.json"), opc("materiais.json"), opc("config.json")]);
-}).then(([vj, mj, cj]) => {
+  return Promise.all([opc("videos.json"), opc("materiais.json"), opc("esquemas.json"), opc("config.json")]);
+}).then(([vj, mj, ej, cj]) => {
   prepararVideos(vj && vj.videos);
   prepararMateriais(mj && mj.materiais);
+  prepararEsquemas(ej && ej.esquemas);
   sincronizarProgressoAulas();
   if (cj && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(cj.coleta || "")) {
     COLETA = cj.coleta;

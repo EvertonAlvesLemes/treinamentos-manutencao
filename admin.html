@@ -71,7 +71,7 @@ pre.code { background: #0f1b2b; color: #d7e6f7; padding: 12px; border-radius: 10
 details { margin-top: 10px; } summary { cursor: pointer; font-weight: 600; color: var(--blue); }
 ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1px 6px; border-radius: 6px; }
 .who { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.admin-summary { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px; }
+.admin-summary { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px; }
 .summary-card { border:1px solid var(--border); background:#f8fafd; border-radius:12px; padding:12px 14px; cursor:pointer; }
 .summary-card strong { display:block; font-size:24px; line-height:1.1; color:var(--blue); }
 .summary-card span { color:var(--muted); font-size:12.5px; }
@@ -122,10 +122,11 @@ ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1
   <div id="painel" class="hidden" style="display:grid;gap:16px">
     <section class="card">
       <div class="who"><span id="quem" class="hint" style="margin:0"></span><button class="sec sm" id="sair" style="margin-left:auto">Sair</button></div>
-      <div class="tabs" style="margin-top:12px"><button id="tabV" class="on">Vídeo-aulas</button><button id="tabM">Materiais (PDFs e arquivos)</button><button id="tabX">Métricas de uso</button></div>
+      <div class="tabs" style="margin-top:12px"><button id="tabV" class="on">Vídeo-aulas</button><button id="tabM">Materiais (PDFs e arquivos)</button><button id="tabE">Esquemas</button><button id="tabX">Métricas de uso</button></div>
       <div class="admin-summary">
         <div class="summary-card" id="resumoV"><strong id="resumoQV">0</strong><span>vídeo-aulas cadastradas</span></div>
         <div class="summary-card" id="resumoM"><strong id="resumoQM">0</strong><span>materiais publicados</span></div>
+        <div class="summary-card" id="resumoE"><strong id="resumoQE">0</strong><span>esquemas publicados</span></div>
         <div class="summary-card" id="resumoX"><strong id="resumoDX">—</strong><span>métricas de uso</span></div>
       </div>
     </section>
@@ -201,6 +202,35 @@ ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1
         <p class="hint">Ao excluir, o material some do site. O arquivo continua guardado no GitHub.</p>
       </section>
     </div>
+    <!-- ================= ESQUEMAS ================= -->
+    <div id="abaE" class="hidden" style="display:grid;gap:16px">
+      <section class="card" id="formCardE">
+        <h2 id="eTitForm">Adicionar esquema</h2>
+        <p class="hint">Envie diagramas elétricos em PDF ou imagem. Os dados ficam separados dos mapas de diagnóstico e dos materiais gerais.</p>
+        <label for="eArquivo">Arquivo do esquema <small>(PDF, JPG, PNG ou WebP — até 50 MB)</small></label>
+        <input id="eArquivo" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp">
+        <label for="eTitulo">Título *</label>
+        <input id="eTitulo" type="text" placeholder="Ex.: Esquema elétrico Dell Inspiron 5520">
+        <div class="row">
+          <div><label for="eFabricante">Fabricante *</label><input id="eFabricante" type="text" placeholder="Ex.: Dell"></div>
+          <div><label for="eModelo">Modelo *</label><input id="eModelo" type="text" placeholder="Ex.: Inspiron 5520"></div>
+        </div>
+        <div class="row">
+          <div><label for="eCodigo">Código da placa <small>(opcional)</small></label><input id="eCodigo" type="text" placeholder="Ex.: LA-8241P"></div>
+          <div><label for="eTags">Tags <small>(opcional, separadas por vírgula)</small></label><input id="eTags" type="text" placeholder="Ex.: fonte, alimentação"></div>
+        </div>
+        <label for="eDescricao">Observações <small>(opcional)</small></label>
+        <textarea id="eDescricao" placeholder="Informações úteis sobre a revisão ou o conteúdo do esquema"></textarea>
+        <div class="actions"><button id="eSalvar">Publicar esquema</button><button class="sec hidden" id="eCancelar">Cancelar edição</button></div>
+        <div id="eMsg"></div>
+      </section>
+      <section class="card">
+        <h2>Esquemas publicados <span class="hint" id="contE"></span></h2>
+        <div class="list-tools"><input id="buscaE" type="text" placeholder="Buscar por título, marca, modelo ou código da placa"></div>
+        <div id="listaE"></div>
+        <p class="hint">A ordem aqui é a ordem da página. Excluir remove o esquema do catálogo, mas mantém o arquivo guardado no GitHub.</p>
+      </section>
+    </div>
     <!-- ================= MÉTRICAS ================= -->
     <div id="abaX" class="hidden" style="display:grid;gap:16px">
       <section class="card" id="xSetup">
@@ -259,7 +289,7 @@ const extDe = (n) => (/\.([a-z0-9]+)$/i.exec(n || "") || [, ""])[1].toLowerCase(
 const tam = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
 
 let token = "", ocupado = false;
-const ST = { v: { path: "videos.json", chave: "videos", lista: [], sha: null, edit: -1 }, m: { path: "materiais.json", chave: "materiais", lista: [], sha: null, edit: -1 } };
+const ST = { v: { path: "videos.json", chave: "videos", lista: [], sha: null, edit: -1 }, m: { path: "materiais.json", chave: "materiais", lista: [], sha: null, edit: -1 }, e: { path: "esquemas.json", chave: "esquemas", lista: [], sha: null, edit: -1 } };
 
 // ---- GitHub API
 async function gh(path, opt = {}) {
@@ -302,11 +332,11 @@ async function enviarArquivo(pasta, file, nomeBase) {
   await gh(caminho, { method: "PUT", body: JSON.stringify({ message: `Envia ${caminho}`, content: await arquivoB64(file), branch: BRANCH }) });
   return caminho;
 }
-const ocupar = (v) => { ocupado = v; document.querySelectorAll("#painel button").forEach((b) => (b.disabled = v)); if (!v) { desenharV(); desenharM(); } };
+const ocupar = (v) => { ocupado = v; document.querySelectorAll("#painel button").forEach((b) => (b.disabled = v)); if (!v) { desenharV(); desenharM(); desenharE(); } };
 
 // ---- abas
-const aba = (k) => { ["V", "M", "X"].forEach((x) => { $("#aba" + x).classList.toggle("hidden", k !== x.toLowerCase()); $("#tab" + x).classList.toggle("on", k === x.toLowerCase()); }); };
-$("#tabV").onclick = () => aba("v"); $("#tabM").onclick = () => aba("m");
+const aba = (k) => { ["V", "M", "E", "X"].forEach((x) => { $("#aba" + x).classList.toggle("hidden", k !== x.toLowerCase()); $("#tab" + x).classList.toggle("on", k === x.toLowerCase()); }); };
+$("#tabV").onclick = () => aba("v"); $("#tabM").onclick = () => aba("m"); $("#tabE").onclick = () => aba("e");
 let confirmAcao = null;
 function confirmarExclusao(texto, acao) {
   $("#confirmTexto").textContent = texto;
@@ -516,6 +546,84 @@ async function acaoMConfirmada(i) {
   ocupar(false);
 }
 
+// ============================================================ ESQUEMAS DE NOTEBOOKS
+const EXT_ESQUEMA = ["pdf", "jpg", "jpeg", "png", "webp"];
+const limparE = () => {
+  ["eArquivo", "eTitulo", "eFabricante", "eModelo", "eCodigo", "eTags", "eDescricao"].forEach((i) => ($("#" + i).value = ""));
+  ST.e.edit = -1; $("#eTitForm").textContent = "Adicionar esquema"; $("#eSalvar").textContent = "Publicar esquema"; $("#eCancelar").classList.add("hidden");
+};
+$("#eArquivo").addEventListener("change", () => {
+  const f = $("#eArquivo").files[0];
+  if (f && !$("#eTitulo").value) $("#eTitulo").value = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+});
+$("#eSalvar").onclick = async () => {
+  if (ocupado) return;
+  const S = ST.e, f = $("#eArquivo").files[0], titulo = $("#eTitulo").value.trim();
+  const fabricante = $("#eFabricante").value.trim(), modelo = $("#eModelo").value.trim();
+  const codigoPlaca = $("#eCodigo").value.trim(), descricao = $("#eDescricao").value.trim();
+  const anterior = S.edit >= 0 ? S.lista[S.edit] : null;
+  if (!titulo || !fabricante || !modelo) return msg($("#eMsg"), "err", "Preencha o título, fabricante e modelo.");
+  if (!f && !anterior) return msg($("#eMsg"), "err", "Escolha o arquivo do esquema.");
+  try {
+    if (f) { validarArquivo(f); if (!EXT_ESQUEMA.includes(extDe(f.name))) throw new Error("Envie um esquema em PDF, JPG, PNG ou WebP."); }
+  } catch (e) { return msg($("#eMsg"), "err", e.message); }
+  ocupar(true); const copia = S.lista.slice();
+  try {
+    let url = anterior && anterior.url, ext = anterior && anterior.ext, tamanho = anterior && anterior.tamanho;
+    if (f) {
+      msg($("#eMsg"), "info", "Enviando o arquivo para o GitHub...");
+      url = await enviarArquivo("esquemas", f, slug(titulo)); ext = extDe(f.name); tamanho = f.size;
+    }
+    const esquema = { ...(anterior || {}), titulo, fabricante, modelo, codigoPlaca, descricao, url, ext, tamanho,
+      tags: $("#eTags").value.split(",").map((t) => t.trim()).filter(Boolean), data: (anterior && anterior.data) || new Date().toISOString().slice(0, 10) };
+    msg($("#eMsg"), "info", "Salvando a lista de esquemas...");
+    const editou = S.edit >= 0; if (editou) S.lista[S.edit] = esquema; else S.lista.push(esquema);
+    await gravar("e", editou ? `Edita esquema: ${titulo}` : `Adiciona esquema: ${titulo}`);
+    limparE(); msg($("#eMsg"), "ok", editou ? "Esquema atualizado! O site mostra em 1 a 2 minutos." : "Esquema publicado! Ele aparece na página em 1 a 2 minutos.");
+  } catch (e) { S.lista = copia; msg($("#eMsg"), "err", erroAmigavel(e)); }
+  ocupar(false);
+};
+$("#eCancelar").onclick = () => { limparE(); msg($("#eMsg"), "", ""); };
+$("#buscaE").addEventListener("input", desenharE);
+function desenharE() {
+  const L = ST.e.lista; $("#contE").textContent = L.length ? `(${L.length})` : "";
+  $("#resumoQE").textContent = L.length;
+  const termo = ($("#buscaE").value || "").trim().normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const filtrados = L.map((e, i) => ({ e, i })).filter(({ e }) => !termo || `${e.titulo || ""} ${e.fabricante || ""} ${e.modelo || ""} ${e.codigoPlaca || ""}`.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().includes(termo));
+  $("#listaE").innerHTML = filtrados.length ? filtrados.map(({ e, i }) => `<div class="item"><div class="ico">${esc((e.ext || "pdf").toUpperCase().slice(0, 4))}</div>
+    <div class="info"><strong>${esc(e.titulo)}</strong><span>${esc([e.fabricante, e.modelo, e.codigoPlaca].filter(Boolean).join(" · "))}</span></div>
+    <div class="btns"><button class="sec sm" data-a="sobe" data-i="${i}" ${i === 0 ? "disabled" : ""} title="Subir">↑</button>
+      <button class="sec sm" data-a="desce" data-i="${i}" ${i === L.length - 1 ? "disabled" : ""} title="Descer">↓</button>
+      <button class="sec sm" data-a="edita" data-i="${i}">Editar</button><button class="danger sm" data-a="apaga" data-i="${i}">Excluir</button></div></div>`).join("")
+    : `<p class="hint">${termo ? "Nenhum esquema encontrado." : "Nenhum esquema publicado ainda."}</p>`;
+  document.querySelectorAll("#listaE button").forEach((b) => (b.onclick = () => acaoE(b.dataset.a, Number(b.dataset.i))));
+}
+function acaoE(a, i) {
+  if (ocupado) return;
+  const S = ST.e, e = S.lista[i];
+  if (a === "edita") {
+    S.edit = i; $("#eTitulo").value = e.titulo || ""; $("#eFabricante").value = e.fabricante || ""; $("#eModelo").value = e.modelo || "";
+    $("#eCodigo").value = e.codigoPlaca || ""; $("#eTags").value = (e.tags || []).join(", "); $("#eDescricao").value = e.descricao || ""; $("#eArquivo").value = "";
+    $("#eTitForm").textContent = "Editar esquema"; $("#eSalvar").textContent = "Salvar alterações"; $("#eCancelar").classList.remove("hidden");
+    msg($("#eMsg"), "info", "Editando: escolha outro arquivo somente se quiser substituir o atual."); $("#formCardE").scrollIntoView({ behavior: "smooth" }); return;
+  }
+  if (a === "apaga") {
+    confirmarExclusao(`Excluir "${e.titulo}" da página? O arquivo continua guardado no GitHub.`, async () => {
+      if (ocupado) return; const copia = S.lista.slice(); S.lista.splice(i, 1); desenharE(); ocupar(true);
+      try { await gravar("e", `Remove esquema: ${e.titulo}`); if (S.edit >= 0) limparE(); msg($("#eMsg"), "ok", "Esquema excluído! O site atualiza em 1 a 2 minutos."); }
+      catch (err) { S.lista = copia; msg($("#eMsg"), "err", erroAmigavel(err)); }
+      ocupar(false);
+    });
+    return;
+  }
+  const j = a === "sobe" ? i - 1 : i + 1;
+  if (j < 0 || j >= S.lista.length) return;
+  [S.lista[i], S.lista[j]] = [S.lista[j], S.lista[i]]; desenharE(); ocupar(true);
+  gravar("e", "Reordena esquemas").then(() => msg($("#eMsg"), "ok", "Ordem salva! O site atualiza em 1 a 2 minutos."))
+    .catch((err) => { S.lista[i] = S.lista[j]; S.lista[j] = e; desenharE(); msg($("#eMsg"), "err", erroAmigavel(err)); })
+    .finally(() => ocupar(false));
+}
+
 // ============================================================ MÉTRICAS
 const X = { coleta: "", cfgSha: null, eventos: [], carregado: false };
 const ROTULO = { visita: "Acessou o site", pagina: "Leu página", video_aberto: "Abriu vídeo", video_marco: "Assistiu", video_concluido: "Concluiu vídeo", aula_concluida: "Concluiu aula", material: "Abriu material", busca: "Buscou", avaliacao: "Fez avaliação", certificado: "Emitiu certificado" };
@@ -669,7 +777,7 @@ async function entrar(t, silencioso) {
     const j = await r.json();
     if (!r.ok || !j.permissions || !j.permissions.push) throw Object.assign(new Error("x"), { status: 403 });
     if ($("#lembrar").checked) LS.set("trein_admin_token", token); else LS.del("trein_admin_token");
-    await carregar("v"); await carregar("m"); desenharV(); desenharM();
+    await carregar("v"); await carregar("m"); await carregar("e"); desenharV(); desenharM(); desenharE();
     $("#login").classList.add("hidden"); $("#painel").classList.remove("hidden"); $("#quem").textContent = `Conectado ao repositório ${OWNER}/${REPO}`; msg($("#loginMsg"), "", "");
   } catch (e) { token = ""; if (!silencioso) msg($("#loginMsg"), "err", erroAmigavel(e)); else LS.del("trein_admin_token"); }
 }
@@ -678,6 +786,7 @@ $("#token").addEventListener("keydown", (e) => e.key === "Enter" && entrar($("#t
 $("#sair").onclick = () => { LS.del("trein_admin_token"); token = ""; $("#token").value = ""; $("#painel").classList.add("hidden"); $("#login").classList.remove("hidden"); limparV(); limparM(); };
 $("#resumoV").onclick = () => aba("v");
 $("#resumoM").onclick = () => aba("m");
+$("#resumoE").onclick = () => aba("e");
 $("#resumoX").onclick = () => { $("#tabX").click(); };
 const salvo = LS.get("trein_admin_token"); if (salvo) entrar(salvo, true);
 })();
