@@ -12,6 +12,8 @@ Site da equipe de manutenção com a aula de UEFI vs BIOS Legado, os 6 bônus de
 - `data.json`: lista dos materiais, texto de cada página (para a busca) e títulos dos mapas.
 - `admin.html`: página de administração dos vídeos (precisa da chave do GitHub).
 - `materiais.json`: lista dos PDFs e arquivos de apoio (página Materiais).
+- `esquemas.json`: catálogo independente de esquemas elétricos de notebooks.
+- `esquemas/`: arquivos de esquemas enviados pela administração.
 - `materiais/`: arquivos enviados pela página de administração.
 - `config.json`: endereço da coleta de métricas (preenchido pela aba Métricas da administração).
 - `apps-script/Code.gs`: script do Google que grava os acessos numa planilha.
@@ -21,6 +23,8 @@ Site da equipe de manutenção com a aula de UEFI vs BIOS Legado, os 6 bônus de
 
 ## Como adicionar vídeo-aulas
 **Jeito fácil:** abra `/admin.html` no site (ex.: `https://evertonalveslemes.github.io/treinamentos-manutencao/admin.html`), entre com a chave do GitHub e use o formulário. Dá para colar links de vídeo, enviar arquivos, anexar PDFs e planilhas a cada aula, publicar materiais avulsos (aba Materiais), editar, reordenar e excluir.
+
+Na aba **Esquemas**, envie diagramas em PDF ou imagem e informe fabricante e modelo; o código da placa e as tags são opcionais. A página **Esquemas de notebooks** permite buscar por marca, modelo ou código. Esses arquivos usam um catálogo separado de `materiais.json`.
 
 **Jeito manual:** Edite o arquivo `videos.json` (pode ser direto no site do GitHub, pelo lápis ✏️) e acrescente um bloco para cada vídeo:
 
