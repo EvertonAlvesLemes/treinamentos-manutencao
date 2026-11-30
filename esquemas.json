@@ -83,6 +83,18 @@
       "tamanho": 1984771,
       "tags": [],
       "data": "2026-11-30"
+    },
+    {
+      "titulo": "Lenovo Thinkpad T450 NM A251 UMA NM A252 AIVL0 Rev1.0",
+      "fabricante": "Lenovo",
+      "modelo": "Lenovo Thinkpad T450 NM A251 UMA NM A252 AIVL0 Rev1.0",
+      "codigoPlaca": "NM-A251",
+      "descricao": "",
+      "url": "esquemas/lenovo-thinkpad-t450-nm-a251-uma-nm-a252-aivl0-rev1-0-1796083083095.pdf",
+      "ext": "pdf",
+      "tamanho": 1454037,
+      "tags": [],
+      "data": "2026-11-30"
     }
   ]
 }
