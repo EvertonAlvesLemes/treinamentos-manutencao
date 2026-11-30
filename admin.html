@@ -226,7 +226,7 @@ ol { padding-left: 20px; margin: 8px 0; } code { background: #eef3f9; padding: 1
       </section>
       <section class="card">
         <h2>Adicionar vários esquemas</h2>
-        <p class="hint">Selecione vários arquivos ou uma pasta. Os envios são feitos um por vez; título e dados podem ser ajustados antes de publicar. Só continue se tiver autorização para compartilhar publicamente cada arquivo.</p>
+        <p class="hint">Selecione vários arquivos ou uma pasta. Antes de publicar, você pode remover itens da fila sem apagar os arquivos do computador. Os envios são feitos um por vez; título e dados podem ser ajustados. Só continue se tiver autorização para compartilhar publicamente cada arquivo.</p>
         <div class="row">
           <div><label for="eArquivosLote">Selecionar vários arquivos</label><input id="eArquivosLote" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.tvw,.brd,.cad"></div>
           <div><label for="ePastaLote">Ou selecionar uma pasta (PDF/Boardview)</label><input id="ePastaLote" type="file" multiple webkitdirectory accept=".pdf,.tvw,.brd,.cad"></div>
@@ -578,7 +578,10 @@ function dadosLoteEsquema(file) {
 }
 function desenharLoteEsquemas() {
   $("#eLoteLista").innerHTML = loteEsquemas.map((item, i) => `<div class="item" style="display:block">
-    <strong>${esc(item.file.webkitRelativePath || item.file.name)} <span class="hint">(${esc(tam(item.file.size))})</span></strong>
+    <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+      <strong>${esc(item.file.webkitRelativePath || item.file.name)} <span class="hint">(${esc(tam(item.file.size))})</span></strong>
+      <button class="sec sm" type="button" data-lote-remover="${i}" ${ocupado || item.url ? "disabled" : ""} title="${item.url ? "Arquivo já enviado; recarregue a administração para conferir." : "Remove da fila, sem apagar do computador"}">Remover da lista</button>
+    </div>
     <div class="row" style="margin-top:8px">
       <input data-lote-campo="titulo" data-lote-i="${i}" aria-label="Título do arquivo ${esc(item.file.name)}" placeholder="Título" value="${esc(item.titulo)}">
       <input data-lote-campo="fabricante" data-lote-i="${i}" aria-label="Fabricante do arquivo ${esc(item.file.name)}" placeholder="Fabricante" value="${esc(item.fabricante)}">
@@ -590,6 +593,18 @@ function desenharLoteEsquemas() {
   $("#eLoteLista").querySelectorAll("[data-lote-campo]").forEach((input) => {
     input.disabled = ocupado;
     input.addEventListener("input", () => { loteEsquemas[Number(input.dataset.loteI)][input.dataset.loteCampo] = input.value; });
+  });
+  $("#eLoteLista").querySelectorAll("[data-lote-remover]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (ocupado) return;
+      const i = Number(button.dataset.loteRemover), removido = loteEsquemas[i];
+      if (!removido || removido.url) return;
+      loteEsquemas.splice(i, 1);
+      $("#eArquivosLote").value = $("#ePastaLote").value = "";
+      $("#eLoteConfirmar").checked = false;
+      desenharLoteEsquemas();
+      msg($("#eLoteMsg"), "info", `${removido.file.name} removido da fila. O arquivo original continua no computador; ${loteEsquemas.length} arquivo(s) continuam na lista.`);
+    });
   });
 }
 function selecionarLoteEsquemas(files, pasta = false) {
