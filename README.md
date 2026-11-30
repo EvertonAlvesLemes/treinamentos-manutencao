@@ -22,7 +22,7 @@ Site da equipe de manutenção com a aula de UEFI vs BIOS Legado, os 6 bônus de
 - O progresso de leitura fica salvo no navegador de cada pessoa.
 
 ## Como adicionar vídeo-aulas
-**Jeito fácil:** abra `/admin.html` no site (ex.: `https://evertonalveslemes.github.io/treinamentos-manutencao/admin.html`), entre com a chave do GitHub e use o formulário. Dá para colar links de vídeo, enviar arquivos, anexar PDFs e planilhas a cada aula, publicar materiais avulsos (aba Materiais) e adicionar vários esquemas de uma vez (aba Esquemas). O repositório é público: publique apenas arquivos autorizados para compartilhamento. Também é possível editar, reordenar e excluir itens.
+**Jeito fácil:** abra `/admin.html` no site (ex.: `https://evertonalveslemes.github.io/treinamentos-manutencao/admin.html`), entre com a chave do GitHub e use o formulário. Dá para colar links de vídeo, enviar arquivos, anexar PDFs e planilhas a cada aula, publicar materiais avulsos (aba Materiais) e adicionar vários esquemas de uma vez (aba Esquemas). Na fila dos esquemas, é possível remover itens antes de publicar; isso não apaga os arquivos do computador. O repositório é público: publique apenas arquivos autorizados para compartilhamento. Também é possível editar, reordenar e excluir itens.
 
 Na aba **Esquemas**, envie somente arquivos que podem ser publicados: o repositório e o site são públicos. Informe fabricante e modelo; o código da placa e as tags são opcionais. A página **Esquemas de notebooks** permite buscar por marca, modelo ou código. Esses arquivos usam um catálogo separado de `materiais.json`.
 
