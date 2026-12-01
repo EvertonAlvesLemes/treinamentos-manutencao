@@ -203,6 +203,18 @@
       "tamanho": 103241,
       "tags": [],
       "data": "2026-12-01"
+    },
+    {
+      "titulo": "Dell Vostro 3460 da0v08mb6d1 d1 bella boardview",
+      "fabricante": "Dell",
+      "modelo": "Dell Vostro 3460 da0v08mb6d1 d1 bella boardview",
+      "codigoPlaca": "DA0V08MB6D1",
+      "descricao": "",
+      "url": "esquemas/dell-vostro-3460-da0v08mb6d1-d1-bella-boardview.brd",
+      "ext": "brd",
+      "tamanho": 31285496,
+      "tags": [],
+      "data": "2026-12-01"
     }
   ]
 }
