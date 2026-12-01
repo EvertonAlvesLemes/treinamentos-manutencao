@@ -26,6 +26,8 @@ Site da equipe de manutenção com a aula de UEFI vs BIOS Legado, os 6 bônus de
 
 Na aba **Esquemas**, envie somente arquivos que podem ser publicados: o repositório e o site são públicos. Informe fabricante e modelo; o código da placa e as tags são opcionais. A página **Esquemas de notebooks** permite buscar por marca, modelo ou código. Esses arquivos usam um catálogo separado de `materiais.json`.
 
+Cada esquema aparece com uma capa ilustrada automaticamente, identificada pela marca, modelo e código da placa. As imagens são ilustrações representativas, não fotografias dos equipamentos.
+
 Para abrir PDFs e Boardviews `.tvw`, `.brd` e `.cad` que ainda estão no computador, a página oferece o [BoardRipper Lite](https://www.ripperdoc.de/boardripper/web/). Ele funciona no navegador com seleção local de arquivos; segundo o projeto, o modo Lite não envia os arquivos para um servidor.
 
 **Jeito manual:** Edite o arquivo `videos.json` (pode ser direto no site do GitHub, pelo lápis ✏️) e acrescente um bloco para cada vídeo:

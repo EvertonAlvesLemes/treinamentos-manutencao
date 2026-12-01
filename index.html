@@ -182,12 +182,26 @@ a.side-btn { text-decoration: none; }
 .map span { font-size: 11.5px; color: var(--muted); }
 .schematics { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; }
 .schematic { display:flex; flex-direction:column; gap:10px; }
+.schematic-cover { min-height:126px; position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) 116px; align-items:center; gap:8px; padding:13px 15px; border:1px solid var(--border); border-radius:14px; background:radial-gradient(circle at 82% 48%,var(--primary-soft) 0 27%,transparent 28%),linear-gradient(135deg,var(--surface-2),var(--glass)); }
+.schematic-cover::after { content:""; position:absolute; width:150px; height:150px; right:-64px; bottom:-104px; border-radius:50%; background:var(--primary-soft); z-index:-1; }
+.schematic-cover-copy { min-width:0; display:flex; flex-direction:column; gap:5px; }
+.schematic-cover-label { color:var(--primary); font-size:9px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+.schematic-cover-copy strong { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; font-size:15px; line-height:1.2; }
+.schematic-cover-copy small { overflow:hidden; color:var(--muted); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.schematic-laptop { width:116px; height:auto; color:var(--primary); filter:drop-shadow(0 6px 6px var(--border)); }
+.schematic-laptop .screen-shell { fill:var(--glass-strong); stroke:var(--primary); stroke-width:3; }
+.schematic-laptop .screen-glow { fill:var(--primary-soft); }
+.schematic-laptop .board-lines { fill:none; stroke:var(--primary); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.82; }
+.schematic-laptop .board-node { fill:var(--tel-green); }
+.schematic-laptop .laptop-base { fill:var(--primary); }
+.schematic-laptop .trackpad { fill:none; stroke:var(--glass-strong); stroke-width:2; }
 .schematic-head { display:flex; align-items:flex-start; gap:12px; }
 .schematic-icon { width:48px; height:56px; flex-shrink:0; border-radius:10px; background:var(--hero); color:#fff; display:grid; place-items:center; font-size:11px; font-weight:800; }
 .schematic h3 { margin:0; font-size:14px; line-height:1.35; }
 .schematic p { margin:4px 0 0; color:var(--muted); font-size:12.5px; }
 .schematic-meta { display:flex; flex-wrap:wrap; gap:6px; }
 .schematic-actions { margin-top:auto; display:flex; justify-content:flex-end; }
+@media (max-width:560px) { .schematic-cover { min-height:112px; grid-template-columns:minmax(0,1fr) 96px; padding:11px 12px; } .schematic-laptop { width:96px; } }
 
 /* busca */
 .results { display: flex; flex-direction: column; }
@@ -609,7 +623,23 @@ function prepararEsquemas(lista) {
   ESQUEMAS = (Array.isArray(lista) ? lista : []).filter((e) => e && e.titulo && urlSegura(e.url) && ["pdf", "png", "jpg", "jpeg", "webp", "tvw", "brd", "cad"].includes(String(e.ext || extDe(e.url)).toLowerCase()))
     .map((e) => ({ ...e, fabricante: String(e.fabricante || "").trim(), modelo: String(e.modelo || "").trim(), codigoPlaca: String(e.codigoPlaca || "").trim(), descricao: String(e.descricao || "").trim(), ext: String(e.ext || extDe(e.url) || "").toLowerCase(), tags: Array.isArray(e.tags) ? e.tags : [] }));
 }
+const esquemaCapa = (e) => {
+  const marca = e.fabricante || "Notebook";
+  const modelo = e.modelo || e.titulo;
+  return `<div class="schematic-cover" role="img" aria-label="Ilustração representativa de notebook ${esc(marca)} ${esc(modelo)}">
+    <div class="schematic-cover-copy"><span class="schematic-cover-label">Ilustração representativa</span><strong>${esc(modelo)}</strong><small>${esc(marca)}${e.codigoPlaca ? ` · ${esc(e.codigoPlaca)}` : ""}</small></div>
+    <svg class="schematic-laptop" viewBox="0 0 150 110" aria-hidden="true">
+      <rect class="screen-shell" x="27" y="8" width="96" height="72" rx="8"></rect>
+      <rect class="screen-glow" x="34" y="15" width="82" height="58" rx="4"></rect>
+      <path class="board-lines" d="M45 32h20l8-8h14m-42 20h15l8 8h21m-43 8h19l7-7h16m-9-27v8m10 17v9"></path>
+      <circle class="board-node" cx="87" cy="24" r="3"></circle><circle class="board-node" cx="98" cy="52" r="3"></circle>
+      <path class="laptop-base" d="M17 83h116l10 12q2 4-5 5H12q-7-1-5-5l10-12z"></path>
+      <path class="trackpad" d="M62 89h26"></path>
+    </svg>
+  </div>`;
+};
 const esquemaCard = (e) => `<article class="card schematic">
+  ${esquemaCapa(e)}
   <div class="schematic-head"><span class="schematic-icon">${esc(rotulo(e.ext))}</span><div><h3>${esc(e.titulo)}</h3>
     <p>${[e.fabricante, e.modelo].filter(Boolean).map(esc).join(" · ") || "Modelo não informado"}</p></div></div>
   ${e.codigoPlaca ? `<div class="schematic-meta"><span class="tag">Placa: ${esc(e.codigoPlaca)}</span></div>` : ""}
@@ -618,7 +648,7 @@ const esquemaCard = (e) => `<article class="card schematic">
   <div class="schematic-actions"><a class="btn btn-primary btn-sm" href="${esc(e.url)}" target="_blank" rel="noopener" data-mat="${esc(e.titulo)}">Abrir esquema</a></div>
 </article>`;
 function esquemas() {
-  titulo("Esquemas de <em>notebooks</em>", "Consulte diagramas elétricos e abra Boardviews do seu computador");
+  titulo("Esquemas de <em>notebooks</em>", "Consulte diagramas elétricos e abra Boardviews do seu computador. As capas são ilustrações representativas, não fotos dos modelos.");
   const fabricantes = [...new Set(ESQUEMAS.map((e) => e.fabricante).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   $("#content").innerHTML = `<div class="card" style="padding:16px 18px;margin-bottom:14px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap">
     <div style="flex:1;min-width:240px"><h3 style="margin:0 0 4px;font-size:15px">Visualizar arquivos do seu computador</h3>
