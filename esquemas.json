@@ -191,6 +191,18 @@
       "tamanho": 65423,
       "tags": [],
       "data": "2026-12-01"
+    },
+    {
+      "titulo": "Capture1",
+      "fabricante": "",
+      "modelo": "Capture1",
+      "codigoPlaca": "",
+      "descricao": "",
+      "url": "esquemas/capture1.png",
+      "ext": "png",
+      "tamanho": 103241,
+      "tags": [],
+      "data": "2026-12-01"
     }
   ]
 }
