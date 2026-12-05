@@ -260,9 +260,14 @@ a.side-btn { text-decoration: none; }
 .modal-card input { width: 100%; font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; outline: none; }
 .modal-card input:focus { border-color: var(--primary-2); box-shadow: 0 0 0 4px var(--primary-soft); }
 .modal-card .row { display: flex; gap: 10px; margin-top: 16px; justify-content: flex-end; flex-wrap: wrap; }
+.modal-card .quiz-navigation { justify-content: space-between; }
 .action-buttons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .action-buttons .btn { white-space: nowrap; }
+.quiz-modal { display: block; overflow-y: auto; padding: 12px; }
+.quiz-modal .quiz-card { max-height: none; overflow: visible; margin: 0 auto; }
+.quiz-card [hidden] { display: none !important; }
 .quiz-card { width: min(820px, 100%); max-height: calc(100vh - 32px); overflow: auto; }
+.quiz-progress { font-size: 13px; font-weight: 700; color: var(--primary); margin: 4px 0 10px; }
 .quiz-q { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
 .quiz-q legend { padding: 0 6px; font-weight: 650; line-height: 1.4; }
 .quiz-option { display: flex; align-items: flex-start; gap: 9px; padding: 6px 4px; cursor: pointer; line-height: 1.4; }
@@ -395,11 +400,13 @@ a.res { text-decoration: none; color: inherit; }
     <div class="row"><button type="button" class="btn btn-ghost" id="nomeSkip">Agora não</button><button type="submit" class="btn btn-primary">Continuar</button></div>
   </form>
 </div>
-<div class="modal" id="avaliacaoModal" hidden role="dialog" aria-modal="true" aria-labelledby="avaliacaoTit">
+<div class="modal quiz-modal" id="avaliacaoModal" hidden role="dialog" aria-modal="true" aria-labelledby="avaliacaoTit">
   <form class="card modal-card quiz-card" id="avaliacaoForm">
     <h2 id="avaliacaoTit">Avaliação</h2>
     <p id="avaliacaoDesc">Responda às 10 questões. A nota mínima para aprovação é 7/10.</p>
+    <p id="avaliacaoProgresso" class="quiz-progress" aria-live="polite"></p>
     <div id="avaliacaoQuestions"></div>
+    <div class="row quiz-navigation"><button type="button" class="btn btn-ghost" id="avaliacaoAnterior">Anterior</button><button type="button" class="btn btn-primary" id="avaliacaoProxima">Próxima</button></div>
     <div id="avaliacaoResultado" aria-live="polite"></div>
     <div class="row"><button type="button" class="btn btn-ghost" id="avaliacaoSair">Fechar</button><button type="submit" class="btn btn-primary" id="avaliacaoEnviar">Enviar respostas</button></div>
   </form>
@@ -457,7 +464,43 @@ if (!avaliacoes || typeof avaliacoes !== "object" || Array.isArray(avaliacoes)) 
 if (!avaliacoes.units || typeof avaliacoes.units !== "object" || Array.isArray(avaliacoes.units)) avaliacoes.units = {};
 if (!avaliacoes.final || typeof avaliacoes.final !== "object" || Array.isArray(avaliacoes.final)) avaliacoes.final = { passou: false, nota: 0, tentativas: 0, data: "" };
 const salvarAvaliacoes = () => LS.set("trein_avaliacoes", avaliacoes);
-const unitPassou = (chave) => !!(avaliacoes.units[chave] && avaliacoes.units[chave].passou);
+const UNIDADES_OBRIGATORIAS = [
+  "aula:aula-uefi",
+  "material:materiais/parte-01-seguranca-e-fundamentos.pdf",
+  "material:materiais/parte-02-componentes-resistores-e-capacitores.pdf",
+  "material:materiais/parte-03-diodos-transistores-e-circuitos-integrados.pdf",
+  "material:materiais/parte-04-instrumentos-fontes-e-reguladores.pdf",
+  "material:materiais/parte-05-conectores-placas-e-diagnostico.pdf",
+];
+const unitPassou = (chave) => !!(avaliacoes.units[chave] && avaliacoes.units[chave].passou === true);
+const unidadeConcluida = (chave) => {
+  const registro = avaliacoes.units[chave] || {};
+  if (unitPassou(chave) || registro.concluida === true) return true;
+  return chave.startsWith("aula:") && !!(prog[chave.slice(5)] && prog[chave.slice(5)].concluida);
+};
+const unidadesObrigatorias = () => {
+  const disponiveis = new Map(unidadesAvaliaveis().map((u) => [u.chave, u]));
+  return UNIDADES_OBRIGATORIAS.map((chave) => ({
+    chave,
+    ...(disponiveis.get(chave) || { titulo: chave.startsWith("aula:") ? "UEFI vs BIOS Legado" : chave.slice("material:".length).split("/").pop(), tipo: "Obrigatória" }),
+    disponivel: disponiveis.has(chave),
+  }));
+};
+function continuarTrilha() {
+  const proxima = unidadesObrigatorias().find((u) => !unitPassou(u.chave));
+  if (!proxima) { ir("perfil"); return; }
+  if (!proxima.disponivel) { ir("materiais"); return; }
+  if (proxima.chave.startsWith("aula:")) {
+    const slug = proxima.chave.slice(5);
+    ir(`ler-${slug}-${(prog[slug] && prog[slug].ultima) || 1}`);
+    return;
+  }
+  ir("materiais");
+  setTimeout(() => {
+    const card = $$("[data-unit-key]").find((el) => el.dataset.unitKey === proxima.chave);
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 0);
+}
 function sincronizarProgressoAulas() {
   docs.forEach((d) => {
     if (unitPassou("aula:" + d.slug)) pr(d.slug).concluida = true;
@@ -498,11 +541,13 @@ window.addEventListener("hashchange", rota);
 function titulo(h, sub) { $("#pgTitle").innerHTML = h; $("#pgSub").textContent = sub; }
 const saud = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; };
 
-function docCard(d) {
+function docCard(d, obrigatoria = false) {
   const p = pct(d), ok = prog[d.slug] && prog[d.slug].concluida;
+  const itemObrigatorio = obrigatoria === true || d.slug === "aula-uefi";
   return `<button class="card doc" data-open="${d.slug}" aria-label="Abrir ${esc(d.titulo)}">
     <div class="doc-cover"><img src="${thImg(d.slug, 1)}" alt="" loading="lazy"><span class="doc-tag ${d.tipo}">${esc(d.num)}</span></div>
     <div class="doc-body"><h4>${esc(d.titulo)}</h4><p>${esc(d.sub)}</p>
+      ${itemObrigatorio ? `<span class="tag">Obrigatório para o certificado</span>` : ""}
       <div class="doc-meta">${ok ? `<span class="ok-badge">${ICON.check}Concluída</span>` : `<span>${d.paginas} páginas</span>`}
         <div class="bar" title="${p}% lido"><span style="width:${p}%"></span></div><span>${p}%</span></div></div></button>`;
 }
@@ -510,54 +555,65 @@ function ligarCards(el) { $$("[data-open]", el).forEach((b) => (b.onclick = () =
 
 // ------------------------------------------------ Início
 function inicio() {
-  titulo("Central de <em>treinamentos</em>", "Aulas, bônus de bancada e mapas de diagnóstico da equipe de manutenção");
+  titulo("Central de <em>treinamentos</em>", "Trilha principal, conteúdos opcionais e materiais de consulta da equipe");
   const totalPg = docs.reduce((s, d) => s + d.paginas, 0);
   const concl = docs.filter((d) => prog[d.slug] && prog[d.slug].concluida).length;
+  const conclOpcionais = docs.filter((d) => d.tipo !== "aula" && prog[d.slug] && prog[d.slug].concluida).length;
   const vistas = docs.reduce((s, d) => s + new Set((prog[d.slug] || { vistas: [] }).vistas).size, 0);
-  const ultimo = LS.get("trein_ultimo", null);
-  const ud = ultimo && bySlug[ultimo.slug];
+  const obrigatorias = unidadesObrigatorias();
+  const aprovadasObrigatorias = obrigatorias.filter((u) => unitPassou(u.chave)).length;
+  const proximaObrigatoria = obrigatorias.find((u) => !unitPassou(u.chave));
   const placas = DATA.mapas.filter((m) => m.marca !== "Capa" && m.marca !== "Complementar").length;
   const compl = DATA.mapas.filter((m) => m.marca === "Complementar").length;
   const vistosV = VIDS.filter((v) => vprog[v.id] && vprog[v.id].visto);
   const emAndamento = docs.filter((d) => pct(d) > 0 && !(prog[d.slug] || {}).concluida);
+  const trilhaObrigatoria = obrigatorias.map((u) => {
+    if (u.chave.startsWith("aula:")) {
+      const doc = bySlug[u.chave.slice(5)];
+      return doc ? docCard(doc, true) : `<div class="card empty">Aula obrigatória indisponível: ${esc(u.titulo)}</div>`;
+    }
+    const material = MATS.find((m) => materialKey(m) === u.chave);
+    return material ? matCard(material, true) : `<div class="card empty">Material obrigatório indisponível: ${esc(u.titulo)}</div>`;
+  }).join("");
   $("#content").innerHTML = `
     <div class="hero">
       <div class="hero-avatar">${ICON.cap}</div>
-      <div><h2>${saud()}${nome ? ", " + esc(primeiroNome()) : ""}! <em>${docs.length} materiais</em> para estudar</h2>
-        <p>${totalPg} páginas · ${placas} placas mapeadas + ${compl} mapas complementares · aula de UEFI vs BIOS Legado</p></div>
+      <div><h2>${saud()}${nome ? ", " + esc(primeiroNome()) : ""}! <em>continue sua trilha</em></h2>
+        <p>Para o certificado: aula UEFI/BIOS + Partes 01–05. Bônus, mapas, vídeos e manual são opcionais.</p></div>
       <div class="hero-actions">
-        <span class="chip"><i></i>${concl} de ${docs.length} concluídos</span>
-        ${ud ? `<button class="btn btn-light" id="contBtn">${ICON.play}Continuar: ${esc(ud.titulo.length > 28 ? ud.titulo.slice(0, 27) + "…" : ud.titulo)} · pág. ${ultimo.p}</button>`
-             : `<button class="btn btn-light" id="contBtn">${ICON.play}Começar pela aula</button>`}
+        <span class="chip"><i></i>${aprovadasObrigatorias}/6 aprovados</span>
+        <button class="btn btn-light" id="contBtn">${ICON.play}${proximaObrigatoria ? `Continuar: ${esc(proximaObrigatoria.titulo)}` : "Ver certificado"}</button>
       </div>
     </div>
     <div class="kpis">
-      ${kpi("c-primary", ICON.book, "Materiais", docs.length, "1 aula · 6 bônus · 1 pack de mapas")}
+      ${kpi("c-primary", ICON.book, "Trilha obrigatória", `${aprovadasObrigatorias}/6`, "Aula UEFI/BIOS + Partes 01–05")}
       ${kpi("c-accent", ICON.pages, "Páginas", totalPg, `${vistas} já abertas por você`)}
       ${kpi("c-success", ICON.chip, "Mapas de placas", DATA.mapas.length - 1, `${placas} modelos reais e ${compl} complementares`)}
-      ${kpi("c-warning", ICON.check, "Concluídos", `${concl}/${docs.length}`, "marque ao terminar cada material")}
+      ${kpi("c-warning", ICON.check, "Consultas opcionais concluídas", conclOpcionais, "bônus e pack de mapas")}
     </div>
+    <div class="sec-head"><h3>Trilha obrigatória para o certificado</h3><span class="muted">${aprovadasObrigatorias} de 6 avaliações aprovadas</span></div>
+    <div class="docs">${trilhaObrigatoria}</div>
     ${vistosV.length ? `<div class="sec-head"><h3>Vídeos que você já assistiu</h3><button class="btn btn-ghost btn-sm" data-go="perfil">Ver meu progresso</button></div>
     <div class="vids">${vistosV.slice(0, 4).map(vidCard).join("")}</div>` : ""}
     <div class="grid-2">
-      <div class="card"><div class="card-head"><h3>Aula principal</h3><button class="btn btn-ghost btn-sm" data-go="aulas">Ver todas</button></div>
+      <div class="card"><div class="card-head"><h3>Aula obrigatória UEFI/BIOS</h3><button class="btn btn-ghost btn-sm" data-go="aulas">Ver aulas</button></div>
         <div class="card-body">${aulaDestaque()}</div></div>
-      <div class="card"><div class="card-head"><h3>Em andamento</h3></div><div class="card-body">
+      <div class="card"><div class="card-head"><h3>Consulta opcional em andamento</h3></div><div class="card-body">
         ${emAndamento.length ? emAndamento.map((d) => `<div class="list-item" data-open="${d.slug}"><img src="${thImg(d.slug, prog[d.slug].ultima || 1)}" alt="">
           <div class="grow"><strong>${esc(d.titulo)}</strong><span>${esc(d.num)} · parou na página ${prog[d.slug].ultima || 1} de ${d.paginas}</span></div>
           <div class="bar" style="max-width:80px"><span style="width:${pct(d)}%"></span></div></div>`).join("")
           : `<p class="muted" style="margin:6px 0 0">Nada em andamento. Abra uma aula ou um bônus e o progresso aparece aqui (fica salvo neste navegador).</p>`}
       </div></div>
     </div>
-    ${VIDS.length ? `<div class="sec-head"><h3>Vídeo-aulas</h3><button class="btn btn-ghost btn-sm" data-go="videos">Ver os ${VIDS.length} vídeos</button></div>
+    ${VIDS.length ? `<div class="sec-head"><h3>Vídeo-aulas (opcionais)</h3><button class="btn btn-ghost btn-sm" data-go="videos">Ver os ${VIDS.length} vídeos</button></div>
     <div class="vids">${VIDS.slice(0, 4).map(vidCard).join("")}</div>` : ""}
-    <div class="sec-head"><h3>Bônus de bancada</h3><button class="btn btn-ghost btn-sm" data-go="aulas">Abrir lista</button></div>
-    <div class="docs">${docs.filter((d) => d.tipo === "bonus").map(docCard).join("")}</div>
-    <div class="sec-head"><h3>Mapas de diagnóstico por placa</h3><button class="btn btn-ghost btn-sm" data-go="mapas">Ver os ${DATA.mapas.length - 1} mapas</button></div>
+    <div class="sec-head"><h3>Consulta opcional: bônus de bancada</h3><button class="btn btn-ghost btn-sm" data-go="aulas">Abrir lista</button></div>
+    <div class="docs">${docs.filter((d) => d.tipo === "bonus").map((d) => docCard(d)).join("")}</div>
+    <div class="sec-head"><h3>Consulta opcional: mapas de diagnóstico</h3><button class="btn btn-ghost btn-sm" data-go="mapas">Ver os ${DATA.mapas.length - 1} mapas</button></div>
     <div class="maps">${DATA.mapas.filter((m) => m.marca !== "Capa" && m.marca !== "Complementar").slice(0, 8).map(mapCard).join("")}</div>`;
-  $("#contBtn").onclick = () => ud ? ir(`ler-${ultimo.slug}-${ultimo.p}`) : ir("ler-aula-uefi-1");
+  $("#contBtn").onclick = continuarTrilha;
   $$("[data-go]").forEach((b) => (b.onclick = () => ir(b.dataset.go)));
-  ligarCards($("#content")); ligarMapas($("#content")); ligarVideos($("#content"));
+  ligarCards($("#content")); ligarMapas($("#content")); ligarVideos($("#content")); ligarBotoesAvaliacao($("#content"));
 }
 const kpi = (cls, ic, rot, val, foot) => `<div class="card kpi"><div class="kpi-top"><span class="kpi-icon ${cls}">${ic}</span>${rot}</div>
   <div class="kpi-value">${val}</div><div class="kpi-foot">${foot}</div></div>`;
@@ -574,13 +630,13 @@ function aulaDestaque() {
 // ------------------------------------------------ Aulas
 let filtroTipo = "";
 function aulas() {
-  titulo("Aulas e <em>bônus</em>", "Material de apoio para estudo e consulta na bancada");
+  titulo("Aulas e <em>bônus</em>", "A aula UEFI/BIOS é obrigatória; bônus e mapas são consulta opcional");
   const cont = (t) => docs.filter((d) => !t || d.tipo === t).length;
   $("#content").innerHTML = `
     <div class="chips" id="tipos">${[["", "Todos"], ["aula", "Aulas"], ["bonus", "Bônus"], ["mapas", "Mapas"]].map(([t, n]) =>
       `<button class="${filtroTipo === t ? "on" : ""}" data-t="${t}">${n}<span>${cont(t)}</span></button>`).join("")}</div>
     <div class="docs" id="lista"></div>`;
-  const draw = () => { $("#lista").innerHTML = docs.filter((d) => !filtroTipo || d.tipo === filtroTipo).map(docCard).join(""); ligarCards($("#lista")); };
+  const draw = () => { $("#lista").innerHTML = docs.filter((d) => !filtroTipo || d.tipo === filtroTipo).map((d) => docCard(d)).join(""); ligarCards($("#lista")); };
   $$("#tipos button").forEach((b) => (b.onclick = () => { filtroTipo = b.dataset.t; $$("#tipos button").forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
   draw();
 }
@@ -719,30 +775,42 @@ $("#nomeForm").onsubmit = (e) => {
 };
 const dataBr = (valor) => { const d = new Date(valor); return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("pt-BR"); };
 function blocoAvaliacoes() {
-  const unidades = unidadesAvaliaveis(), aprovadas = unidades.filter((u) => unitPassou(u.chave)).length;
-  const finalElegivel = todosAprovados(), finalPassou = finalElegivel && avaliacoes.final.passou;
+  const unidades = unidadesAvaliaveis(), obrigatorias = unidadesObrigatorias();
+  const opcionais = unidades.filter((u) => !UNIDADES_OBRIGATORIAS.includes(u.chave));
+  const aprovadas = obrigatorias.filter((u) => unitPassou(u.chave)).length;
+  const finalElegivel = todosAprovados(), finalPassou = finalElegivel && avaliacoes.final.passou === true;
   const registroFinal = avaliacoes.final || {};
-  const linhas = unidades.map((u) => {
+  const linha = (u, obrigatoria) => {
     const r = avaliacoes.units[u.chave] || {};
-    const estado = r.passou ? `Aprovado · ${r.nota}/10 · ${dataBr(r.data)}` : r.tentativas ? `Reprovado · ${r.nota}/10 · ${dataBr(r.data)}` : "Pendente";
+    const passou = unitPassou(u.chave);
+    const estado = obrigatoria && !u.disponivel ? "Conteúdo obrigatório não publicado"
+      : passou ? `Aprovado · ${Number(r.nota)}/10 · ${dataBr(r.data)}`
+        : r.tentativas ? `Última tentativa: ${Number(r.nota)}/10 · ${dataBr(r.data)}`
+          : unidadeConcluida(u.chave) ? "Conteúdo concluído · avaliação pendente"
+            : obrigatoria ? "Pendente" : "Consulta opcional";
     return `<div class="evaluation-row"><div class="grow"><strong>${esc(u.tipo)} · ${esc(u.titulo)}</strong><span>${esc(estado)}</span></div>
-      <span class="tag">${r.passou ? "Aprovado" : r.tentativas ? "Refazer na unidade" : "Pendente"}</span></div>`;
-  }).join("");
+      <span class="tag">${passou ? "Aprovado" : obrigatoria ? u.disponivel ? r.tentativas ? "Refazer" : "Obrigatória" : "Indisponível" : r.tentativas ? "Refazer (opcional)" : "Opcional"}</span></div>`;
+  };
+  const linhasObrigatorias = obrigatorias.map((u) => linha(u, true)).join("");
+  const linhasOpcionais = opcionais.map((u) => linha(u, false)).join("");
   const certificado = finalPassou ? `<div class="card certificate" id="certificado">
     <span class="tag">CERTIFICADO DE CONCLUSÃO</span><h2>Treinamento concluído</h2>
     <p>Certificamos que</p><div class="certificate-name">${esc(nome || "Visitante")}</div>
-    <p>foi aprovado(a) em todas as unidades e na prova final da Central de Treinamentos de Manutenção.</p>
+    <p>concluiu a aula UEFI/BIOS e as Partes 01–05, e foi aprovado(a) na prova final da Central de Treinamentos de Manutenção.</p>
     <p>Nota da prova final: <strong>${Number(registroFinal.nota)}/10</strong> · Emitido em ${esc(dataBr(registroFinal.data))}</p>
     <button type="button" class="btn btn-primary" id="imprimirCertificado">Imprimir/Salvar PDF</button></div>` : "";
   const provaFinal = finalPassou ? "" : finalElegivel
     ? `<button type="button" class="btn btn-primary" id="provaFinal">${ICON.cap}${registroFinal.tentativas ? "Refazer prova final" : "Fazer prova final"}</button>`
-    : `<p class="muted" style="margin:10px 0">A prova final ficará disponível depois que todas as unidades forem aprovadas (${aprovadas}/${unidades.length}).</p>`;
+    : `<p class="muted" style="margin:10px 0">A prova final será liberada depois que os seis conteúdos obrigatórios estiverem publicados e aprovados (${aprovadas}/6).</p>`;
   return `<div class="sec-head"><h3>Avaliações e certificado</h3></div>
     <div class="card" style="padding:10px 20px 18px;margin-bottom:18px">
-      <p class="muted">Cada unidade exige nota mínima 7/10. As tentativas e notas ficam salvas somente neste navegador.</p>
-      <div class="evaluation-list">${linhas || `<p class="muted">Nenhuma unidade publicada no momento.</p>`}</div>
+      <p class="muted">A trilha obrigatória tem seis etapas: aula UEFI/BIOS e Partes 01–05. Cada avaliação exige 7/10. Bônus, mapas, vídeos e manual são opcionais e não bloqueiam o certificado. As tentativas e notas ficam salvas somente neste navegador.</p>
+      <h4>Trilha obrigatória · ${aprovadas}/6 aprovadas</h4>
+      <div class="evaluation-list">${linhasObrigatorias}</div>
+      <h4 style="margin-top:20px">Conteúdos de consulta opcionais</h4>
+      <div class="evaluation-list">${linhasOpcionais || `<p class="muted">Nenhum conteúdo opcional publicado.</p>`}</div>
       <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:8px"><strong>Prova final</strong>
-        <p class="muted" style="margin:4px 0 10px">${registroFinal.tentativas ? `${registroFinal.passou ? "Aprovado" : "Última tentativa"} · ${registroFinal.nota}/10 · ${esc(dataBr(registroFinal.data))}` : "Ainda não realizada."}</p>
+        <p class="muted" style="margin:4px 0 10px">${registroFinal.tentativas ? `${registroFinal.passou === true ? "Aprovado" : "Última tentativa"} · ${Number(registroFinal.nota)}/10 · ${esc(dataBr(registroFinal.data))}` : "Ainda não realizada."}</p>
         ${provaFinal}</div>
     </div>${certificado}`;
 }
@@ -758,7 +826,7 @@ function perfil() {
       <div class="btns"><button class="btn btn-ghost btn-sm" id="trocaNome">${nome ? "Trocar nome" : "Informar meu nome"}</button><button class="btn btn-ghost btn-sm" id="zeraProg">Apagar meu progresso</button></div></div>
     <div class="kpis">
       ${kpi("c-primary", ICON.play, "Vídeos assistidos", `${vistos.length}/${VIDS.length}`, emVid.length ? `${emVid.length} em andamento` : "assista e marcamos para você")}
-      ${kpi("c-success", ICON.check, "Aulas e bônus concluídos", `${concl.length}/${docs.length}`, `${andam.length} em andamento`)}
+      ${kpi("c-success", ICON.check, "Aulas e consultas concluídas", `${concl.length}/${docs.length}`, `${andam.length} em andamento`)}
       ${kpi("c-accent", ICON.pages, "Páginas lidas", lidas, `de ${totalPg} no total`)}
       ${kpi("c-warning", ICON.book, "Progresso geral", `${totalPg ? Math.round(100 * lidas / totalPg) : 0}%`, "das páginas de aulas e mapas")}
     </div>
@@ -766,7 +834,7 @@ function perfil() {
     ${vistos.length ? `<div class="vids">${vistos.map(vidCard).join("")}</div>` : `<div class="card empty" style="margin-bottom:18px">Você ainda não assistiu nenhum vídeo. <a href="#videos">Ver vídeo-aulas</a></div>`}
     ${emVid.length ? `<div class="sec-head"><h3>Vídeos em andamento</h3></div><div class="vids">${emVid.map(vidCard).join("")}</div>` : ""}
     <div class="sec-head"><h3>Aulas, bônus e mapas</h3></div>
-    <div class="docs">${docs.map(docCard).join("")}</div>
+    <div class="docs">${docs.map((d) => docCard(d)).join("")}</div>
     ${blocoAvaliacoes()}`;
   $("#trocaNome").onclick = pedirNome;
   $("#zeraProg").onclick = () => {
@@ -794,23 +862,24 @@ function prepararMateriais(lista) {
 }
 const matLink = (m) => `href="${esc(m.url)}" target="_blank" rel="noopener"${m.ext !== "pdf" && !/^https:/.test(m.url) ? " download" : ""}`;
 const materialKey = (m) => "material:" + String(m.url || m.titulo).trim();
-const matCard = (m) => `<div class="card mat-entry"><a class="mat" data-mat="${esc(m.titulo)}" ${matLink(m)} aria-label="Abrir ${esc(m.titulo)}">${m.capa && urlSegura(m.capa) ? `<img class="mat-capa" src="${esc(m.capa)}" alt="Capa de ${esc(m.titulo)}" loading="lazy">` : `<span class="mat-ico">${esc(rotulo(m.ext))}</span>`}
+const matCard = (m, obrigatoria = false) => `<div class="card mat-entry" data-unit-key="${esc(materialKey(m))}"><a class="mat" data-mat="${esc(m.titulo)}" ${matLink(m)} aria-label="Abrir ${esc(m.titulo)}">${m.capa && urlSegura(m.capa) ? `<img class="mat-capa" src="${esc(m.capa)}" alt="Capa de ${esc(m.titulo)}" loading="lazy">` : `<span class="mat-ico">${esc(rotulo(m.ext))}</span>`}
   <div class="grow"><strong>${esc(m.titulo)}</strong>${m.descricao ? `<p>${esc(m.descricao)}</p>` : ""}
+    ${obrigatoria === true || UNIDADES_OBRIGATORIAS.includes(materialKey(m)) ? `<span class="tag">Obrigatório para o certificado</span>` : ""}
     ${m.tags.length ? `<div class="tags">${m.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>` : ""}
     <span class="meta">${[rotulo(m.ext), tamStr(m.tamanho)].filter(Boolean).join(" · ")}</span></div><span class="mat-dl">${ICON.dl}</span></a>
-  <div class="action-buttons"><button type="button" class="btn btn-ghost btn-sm mat-concluir" data-concluir="${esc(materialKey(m))}">${unitPassou(materialKey(m)) ? "Concluído" : "Concluir"}</button>
-  <button type="button" class="btn btn-primary btn-sm mat-assess" data-assess="${esc(materialKey(m))}" ${unitPassou(materialKey(m)) ? "disabled" : ""}>${unitPassou(materialKey(m)) ? "Aprovado" : "Concluir e fazer avaliação"}</button></div></div>`;
+  <div class="action-buttons"><button type="button" class="btn btn-ghost btn-sm mat-concluir" data-concluir="${esc(materialKey(m))}">${unidadeConcluida(materialKey(m)) ? "Conteúdo concluído" : "Marcar conteúdo concluído"}</button>
+  <button type="button" class="btn btn-primary btn-sm mat-assess" data-assess="${esc(materialKey(m))}">${botaoAvaliacao(materialKey(m))}</button></div></div>`;
 const resMat = (m) => `<div class="res mat-res"><a class="mat-res-link" data-mat="${esc(m.titulo)}" ${matLink(m)}>${m.capa && urlSegura(m.capa) ? `<img class="mat-capa" src="${esc(m.capa)}" alt="" loading="lazy" style="width:44px;height:62px">` : `<div class="mat-ico" style="width:44px;height:52px;font-size:11px">${esc(rotulo(m.ext))}</div>`}
   <div><strong>Material · ${esc(m.titulo)}</strong><p>${esc((m.descricao || "").slice(0, 140))}</p></div></a>
-  <div class="action-buttons"><button type="button" class="btn btn-ghost btn-sm" data-concluir="${esc(materialKey(m))}">${unitPassou(materialKey(m)) ? "Concluído" : "Concluir"}</button>
-  <button type="button" class="btn btn-primary btn-sm" data-assess="${esc(materialKey(m))}" ${unitPassou(materialKey(m)) ? "disabled" : ""}>${unitPassou(materialKey(m)) ? "Aprovado" : "Concluir e fazer avaliação"}</button></div></div>`;
+  <div class="action-buttons"><button type="button" class="btn btn-ghost btn-sm" data-concluir="${esc(materialKey(m))}">${unidadeConcluida(materialKey(m)) ? "Conteúdo concluído" : "Marcar conteúdo concluído"}</button>
+  <button type="button" class="btn btn-primary btn-sm" data-assess="${esc(materialKey(m))}">${botaoAvaliacao(materialKey(m))}</button></div></div>`;
 function materiais() {
-  titulo("Materiais de <em>apoio</em>", "PDFs, apostilas e arquivos das aulas para consultar e baixar");
+  titulo("Materiais de <em>apoio</em>", "Partes 01–05 são obrigatórias; os demais arquivos são opcionais");
   if (!MATS.length) { $("#content").innerHTML = `<div class="card empty">Os materiais serão publicados aqui em breve.</div>`; return; }
   const tags = [...new Set(MATS.flatMap((m) => m.tags))];
   $("#content").innerHTML = `${tags.length ? `<div class="chips" id="mtags"><button class="${!filtroMat ? "on" : ""}" data-t="">Todos<span>${MATS.length}</span></button>${tags.map((t) =>
     `<button class="${filtroMat === t ? "on" : ""}" data-t="${esc(t)}">${esc(t)}<span>${MATS.filter((m) => m.tags.includes(t)).length}</span></button>`).join("")}</div>` : ""}<div class="mats" id="mgrid"></div>`;
-  const draw = () => { $("#mgrid").innerHTML = MATS.filter((m) => !filtroMat || m.tags.includes(filtroMat)).map(matCard).join(""); ligarBotoesAvaliacao($("#mgrid")); };
+  const draw = () => { $("#mgrid").innerHTML = MATS.filter((m) => !filtroMat || m.tags.includes(filtroMat)).map((m) => matCard(m)).join(""); ligarBotoesAvaliacao($("#mgrid")); };
   $$("#mtags button").forEach((b) => (b.onclick = () => { filtroMat = b.dataset.t; $$("#mtags button").forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
   draw();
 }
@@ -860,7 +929,7 @@ const resVid = (v) => `<div class="res" data-go="video-${v.id}"><div class="vid-
 function ligarVideos(el) { $$("[data-vid]", el).forEach((b) => (b.onclick = () => ir("video-" + b.dataset.vid))); }
 
 function videos() {
-  titulo("Vídeo-<em>aulas</em>", "Aulas gravadas pela equipe para assistir no seu ritmo");
+  titulo("Vídeo-<em>aulas</em>", "Conteúdo complementar opcional; não é necessário para obter o certificado");
   if (!VIDS.length) { $("#content").innerHTML = `<div class="card empty">As vídeo-aulas serão publicadas aqui em breve.</div>`; return; }
   const tags = [...new Set(VIDS.flatMap((v) => v.tags))];
   $("#content").innerHTML = `${tags.length ? `<div class="chips" id="vtags"><button class="${!filtroTag ? "on" : ""}" data-t="">Todos<span>${VIDS.length}</span></button>${tags.map((t) =>
@@ -877,12 +946,12 @@ const QUESTOES = [
   { q: "Como verificar com segurança o modo de inicialização do Windows usando msinfo32 e bcdedit?", op: ["Executar bcdedit para apagar todas as entradas e então abrir msinfo32.", "Usar msinfo32 para formatar o disco e bcdedit para instalar drivers.", "Usar msinfo32 para consultar o Modo da BIOS e bcdedit para inspecionar a configuração de inicialização, sem alterar valores às cegas.", "Usar apenas o Gerenciador de Tarefas; esses comandos não mostram informações de inicialização."], a: 2 },
   { q: "Qual procedimento é adequado para segurança na bancada antes de abrir um notebook?", op: ["Manter o carregador conectado para evitar qualquer descarga.", "Tocar nos componentes diretamente para descarregar a eletricidade estática.", "Retirar componentes com o equipamento ligado para observar o comportamento.", "Desligar e desconectar a alimentação, seguir o procedimento seguro para a bateria e controlar descarga eletrostática."], a: 3 },
   { q: "Qual regra básica vale ao usar o multímetro para tensão, corrente e continuidade?", op: ["Tensão é medida em série; corrente, em paralelo; continuidade, com o circuito ligado.", "Tensão é medida em paralelo; corrente, em série; continuidade é verificada com o circuito desenergizado.", "As três medições são feitas sempre em paralelo e com a mesma escala.", "Continuidade serve para medir tensão e deve ser usada com o notebook ligado."], a: 1 },
-  { q: "Para que servem os mapas de placa durante um diagnóstico?", op: ["Substituem todas as medições e garantem qual componente está defeituoso.", "São usados somente para identificar o modelo comercial do notebook.", "Ajudam a localizar sinais, componentes e pontos de teste, orientando medições que ainda precisam ser confirmadas na placa.", "Indicam que qualquer ponto marcado deve receber tensão diretamente."], a: 2 },
+  { q: "O que deve ser verificado antes de substituir um diodo em uma placa?", op: ["Somente o tamanho do componente.", "A cor do encapsulamento e a marca do fabricante.", "Polaridade, limites elétricos, recuperação e encapsulamento adequados.", "Apenas se o diodo cabe no espaço disponível."], a: 2 },
   { q: "Qual é a melhor forma de isolar hipóteses ao investigar uma falha?", op: ["Trocar vários componentes ao mesmo tempo até o equipamento voltar a funcionar.", "Repetir sempre a primeira medição, mesmo quando ela não diferencia as causas.", "Ignorar os sintomas e substituir a placa inteira como primeiro passo.", "Testar uma hipótese por vez, registrar resultados e escolher a próxima verificação com base nas evidências."], a: 3 },
-  { q: "Qual alternativa descreve corretamente vídeo não listado, Google Drive e capítulos no site?", op: ["Um vídeo não listado no YouTube pode ser acessado por quem recebe o link; um arquivo no Drive também depende do compartilhamento configurado, e os capítulos podem ser cadastrados no site.", "Vídeo não listado fica privado até para quem recebe o link; Drive e YouTube criam automaticamente capítulos no site.", "Todo vídeo no Drive é público, enquanto vídeo não listado não pode ser incorporado.", "Capítulos só funcionam em arquivos .mp4 enviados ao repositório."], a: 0 },
-  { q: "Qual limite deve ser considerado ao enviar um vídeo .mp4 diretamente pelo site e ao armazená-lo no GitHub?", op: ["O upload pela administração aceita 100 MB e o GitHub permite 500 MB por arquivo.", "A administração aceita uploads de até 50 MB; no GitHub há limite de 100 MB por arquivo, então vídeos maiores devem ser hospedados em outro serviço.", "O site aceita vídeos sem limite porque o repositório é estático.", "O limite de 50 MB vale apenas para imagens; vídeos podem ter qualquer tamanho."], a: 1 },
-  { q: "Como funciona o progresso pessoal do site sem servidor?", op: ["Fica salvo em uma conta central e aparece automaticamente em qualquer computador.", "É enviado ao GitHub sempre que uma página é aberta.", "Depende de instalar um aplicativo para sincronizar os dados.", "Ele fica salvo no localStorage deste navegador; não é sincronizado automaticamente com outros aparelhos."], a: 3 },
-  { q: "Como as métricas de uso podem ser enviadas e consultadas?", op: ["O endereço autorizado em config.json envia eventos ao Apps Script; isso é separado do progresso individual salvo no localStorage.", "As métricas são gravadas em videos.json e sincronizadas com o progresso local.", "O Apps Script substitui o localStorage e sincroniza todas as páginas lidas.", "Basta inserir qualquer URL em config.json; o site enviará dados a qualquer endereço."], a: 0 },
+  { q: "Qual cuidado é essencial ao avaliar um capacitor para substituição?", op: ["Escolher apenas pelo formato e pela cor.", "Conferir capacitância, tensão máxima, polaridade e características adequadas à aplicação.", "Usar sempre a maior capacitância disponível.", "Ignorar temperatura e ripple se o componente couber na placa."], a: 1 },
+  { q: "O que deve ser definido antes de energizar uma placa com uma fonte de bancada?", op: ["Tensão, polaridade e limite de corrente, mantendo a saída desligada durante as conexões.", "A corrente máxima, sem conferir a tensão.", "A tensão mais alta disponível para localizar o defeito.", "A saída ligada antes de conectar os cabos."], a: 0 },
+  { q: "Como iniciar o diagnóstico de um conector com possível mau contato?", op: ["Forçar os pinos até encaixarem.", "Inspecionar danos e oxidação, conferir fixação e registrar o sintoma antes de testar.", "Substituir a placa inteira sem medir.", "Aplicar tensão diretamente nos pinos."], a: 1 },
+  { q: "Qual é uma validação adequada depois de reparar uma placa?", op: ["Ligar sem limite de corrente para acelerar o teste.", "Conferir somente a aparência externa.", "Registrar tensão, corrente, temperatura e comportamento, interrompendo se algo ficar anormal.", "Ignorar o sintoma original se o equipamento ligar."], a: 2 },
 ];
 const QUESTOES_MATERIAIS = {
   "material:materiais/parte-01-seguranca-e-fundamentos.pdf": [
@@ -1013,46 +1082,69 @@ function unidadesAvaliaveis() {
   ];
 }
 const botaoAvaliacao = (chave) => unitPassou(chave) ? `${ICON.check}Aprovado`
-  : `${ICON.check}${avaliacoes.units[chave] && avaliacoes.units[chave].tentativas ? "Refazer avaliação" : "Concluir e fazer avaliação"}`;
+  : `${ICON.check}${!unidadeConcluida(chave) ? "Conclua o conteúdo primeiro" : avaliacoes.units[chave] && avaliacoes.units[chave].tentativas ? "Refazer avaliação" : "Fazer avaliação"}`;
 function ligarBotoesAvaliacao(el) {
   $$("[data-assess]", el).forEach((b) => {
-    b.disabled = unitPassou(b.dataset.assess);
+    b.disabled = unitPassou(b.dataset.assess) || !unidadeConcluida(b.dataset.assess);
+    b.innerHTML = botaoAvaliacao(b.dataset.assess);
     b.onclick = () => abrirAvaliacao(b.dataset.assess);
   });
   $$("[data-concluir]", el).forEach((b) => {
+    const chave = b.dataset.concluir;
+    b.disabled = unitPassou(chave) || unidadeConcluida(chave);
+    if (b.disabled) b.textContent = "Conteúdo concluído";
     b.onclick = () => {
-      const chave = b.dataset.concluir;
+      if (unitPassou(chave) || unidadeConcluida(chave)) return;
       const registro = avaliacoes.units[chave] || {};
       avaliacoes.units[chave] = { ...registro, concluida: true };
       salvarAvaliacoes();
       track("aula_concluida", unidadesAvaliaveis().find((u) => u.chave === chave)?.titulo || chave);
-      toast("Unidade concluída.");
-      b.innerHTML = "Concluído";
+      toast("Conteúdo marcado como concluído. A avaliação está liberada.");
+      b.textContent = "Conteúdo concluído";
       b.disabled = true;
+      const avaliar = [...b.parentElement.querySelectorAll("[data-assess]")].find((x) => x.dataset.assess === chave);
+      if (avaliar) { avaliar.disabled = false; avaliar.innerHTML = botaoAvaliacao(chave); }
     };
   });
 }
 function todosAprovados() {
-  const unidades = unidadesAvaliaveis();
-  return unidades.length > 0 && unidades.every((u) => unitPassou(u.chave));
+  const unidades = unidadesObrigatorias();
+  return unidades.length === 6 && unidades.every((u) => u.disponivel && unitPassou(u.chave));
 }
 function abrirAvaliacao(chave, final = false) {
-  if (final && !todosAprovados()) return;
-  avaliacaoAtual = { chave, final };
+  if (final && !todosAprovados()) { toast("A prova final exige aprovação na aula UEFI/BIOS e nas Partes 01–05."); return; }
+  if (!final && !unidadesAvaliaveis().some((u) => u.chave === chave)) { toast("Esta avaliação não está disponível."); return; }
+  if (!final && unitPassou(chave)) { toast("Esta unidade já foi aprovada."); return; }
+  if (!final && !unidadeConcluida(chave)) { toast("Marque o conteúdo como concluído antes de iniciar a avaliação."); return; }
+  avaliacaoAtual = { chave, final, indice: 0, respostas: [] };
   const questoes = questoesDaAvaliacao(chave, final);
   avaliacaoAtual.questoes = questoes;
   $("#avaliacaoTit").textContent = final ? "Prova final" : "Avaliação da unidade";
   $("#avaliacaoDesc").textContent = "São 10 questões objetivas. Você precisa acertar pelo menos 7 para ser aprovado(a).";
-  $("#avaliacaoQuestions").innerHTML = questoes.map((q, i) => `<fieldset class="quiz-q"><legend>${i + 1}. ${esc(q.q)}</legend>
-    ${q.op.map((op, j) => `<label class="quiz-option"><input type="radio" name="q${i}" value="${j}"><span>${esc(op)}</span></label>`).join("")}</fieldset>`).join("");
+  avaliacaoAtual.respostas = Array(questoes.length).fill(null);
   $("#avaliacaoResultado").textContent = "";
   $("#avaliacaoResultado").className = "";
   $("#avaliacaoEnviar").disabled = false;
   $("#avaliacaoEnviar").textContent = "Enviar respostas";
   $("#avaliacaoModal").hidden = false;
-  const primeiro = $("#avaliacaoQuestions input");
-  if (primeiro) primeiro.focus();
+  renderQuestaoAvaliacao();
 }
+function renderQuestaoAvaliacao() {
+  if (!avaliacaoAtual) return;
+  const { questoes, indice, respostas } = avaliacaoAtual;
+  const q = questoes[indice];
+  $("#avaliacaoResultado").textContent = "";
+  $("#avaliacaoResultado").className = "";
+  $("#avaliacaoProgresso").textContent = `Questão ${indice + 1} de ${questoes.length}`;
+  $("#avaliacaoQuestions").innerHTML = `<fieldset class="quiz-q"><legend>${esc(q.q)}</legend>
+    ${q.op.map((op, j) => `<label class="quiz-option"><input type="radio" name="q${indice}" value="${j}" ${respostas[indice] === j ? "checked" : ""}><span>${esc(op)}</span></label>`).join("")}</fieldset>`;
+  $("#avaliacaoAnterior").hidden = indice === 0;
+  $("#avaliacaoProxima").hidden = indice === questoes.length - 1;
+  $("#avaliacaoEnviar").hidden = indice !== questoes.length - 1;
+  $$(`#avaliacaoQuestions input[name="q${indice}"]`).forEach((input) => input.addEventListener("change", () => { respostas[indice] = Number(input.value); }));
+}
+$("#avaliacaoAnterior").onclick = () => { if (avaliacaoAtual && avaliacaoAtual.indice > 0) { avaliacaoAtual.indice--; renderQuestaoAvaliacao(); } };
+$("#avaliacaoProxima").onclick = () => { if (avaliacaoAtual && avaliacaoAtual.indice < avaliacaoAtual.questoes.length - 1) { avaliacaoAtual.indice++; renderQuestaoAvaliacao(); } };
 function fecharAvaliacao() {
   $("#avaliacaoModal").hidden = true;
   avaliacaoAtual = null;
@@ -1069,11 +1161,11 @@ $("#avaliacaoForm").onsubmit = (e) => {
   e.preventDefault();
   if (!avaliacaoAtual) return;
   const questoes = avaliacaoAtual.questoes || QUESTOES;
-  const respostas = questoes.map((_, i) => {
-    const marcada = $(`#avaliacaoQuestions input[name="q${i}"]:checked`);
-    return marcada ? Number(marcada.value) : -1;
-  });
-  if (respostas.some((r) => r < 0)) {
+  const respostas = avaliacaoAtual.respostas;
+  const pendente = respostas.findIndex((r) => r === null);
+  if (pendente >= 0) {
+    avaliacaoAtual.indice = pendente;
+    renderQuestaoAvaliacao();
     $("#avaliacaoResultado").className = "quiz-result fail";
     $("#avaliacaoResultado").textContent = "Responda às 10 questões antes de enviar.";
     return;
@@ -1082,7 +1174,7 @@ $("#avaliacaoForm").onsubmit = (e) => {
   const passou = nota >= 7, data = new Date().toISOString();
   const { chave, final } = avaliacaoAtual;
   const anterior = final ? avaliacoes.final : (avaliacoes.units[chave] || {});
-  const registro = { passou, nota, tentativas: (Number(anterior.tentativas) || 0) + 1, data };
+  const registro = { ...anterior, passou, nota, tentativas: (Number(anterior.tentativas) || 0) + 1, data, ...(!final ? { concluida: true } : {}) };
   if (final) {
     avaliacoes.final = registro;
     if (passou) track("certificado", nome || "Visitante", data);
@@ -1090,44 +1182,33 @@ $("#avaliacaoForm").onsubmit = (e) => {
     avaliacoes.units[chave] = registro;
     if (chave.startsWith("aula:")) {
       const slug = chave.slice(5), p = pr(slug);
-      p.concluida = passou;
+      p.concluida = true;
       if (passou) track("aula_concluida", (bySlug[slug] || {}).titulo || slug);
-      else { p.vistas = []; p.ultima = 1; LS.set("trein_ultimo", { slug, p: 1 }); }
       salvarProg();
     } else if (chave.startsWith("video:")) {
-      const id = chave.slice(6), p = vp(id), v = vById[id];
-      const jaVisto = p.visto;
-      p.visto = passou; p.t = 0; salvarV();
-      if (passou && v && !jaVisto) track("video_concluido", v.titulo, "avaliação", true);
-    } else if (chave.startsWith("material:")) {
-      avaliacoes.units[chave] = { ...avaliacoes.units[chave], ...registro, concluida: passou };
+      const p = vp(chave.slice(6));
+      p.visto = true; p.t = 0; salvarV();
     }
   }
   salvarAvaliacoes();
   track("avaliacao", final ? "Prova final" : (unidadesAvaliaveis().find((u) => u.chave === chave) || {}).titulo || chave, nota + "/10");
   $("#avaliacaoResultado").className = "quiz-result" + (passou ? "" : " fail");
   $("#avaliacaoResultado").textContent = passou
-    ? `Aprovado(a): ${nota}/10. ${final ? "Seu certificado está disponível no perfil." : "Esta unidade foi aprovada."}`
-    : `Não aprovado(a): ${nota}/10. A nota mínima é 7/10.${final ? " Suas unidades aprovadas foram preservadas." : " O progresso desta unidade foi reiniciado; os demais continuam salvos."}`;
+    ? `Aprovado(a): ${nota}/10. ${final ? "Seu certificado está disponível no perfil." : UNIDADES_OBRIGATORIAS.includes(chave) ? "Etapa obrigatória aprovada. Continue a trilha; ao concluir as seis avaliações, a prova final será liberada." : "Conteúdo opcional aprovado."}`
+    : `Não aprovado(a): ${nota}/10. A nota mínima é 7/10. Revise o conteúdo e tente novamente; seu progresso e as aprovações das outras unidades foram preservados.`;
+  $("#avaliacaoAnterior").hidden = true;
+  $("#avaliacaoProxima").hidden = true;
   $("#avaliacaoEnviar").disabled = true;
   $("#avaliacaoEnviar").textContent = "Resultado registrado";
 };
 function atualizarBotaoVideo(v) {
   const concluir = $("#vConcluir"), avaliar = $("#vAvaliar");
   if (!concluir || !avaliar) return;
-  const ok = unitPassou("video:" + v.id), p = vp(v.id);
-  concluir.innerHTML = ok ? `${ICON.check}Aprovado` : p.visto ? `${ICON.check}Concluído` : `${ICON.check}Concluir`;
-  concluir.disabled = ok || p.visto;
-  avaliar.innerHTML = ok ? `${ICON.check}Avaliação aprovada` : `${ICON.check}Concluir e fazer avaliação`;
-  avaliar.disabled = ok;
-}
-function concluirVideo(v, modo, marcar) {
-  const p = vp(v.id);
-  if (unitPassou("video:" + v.id)) return;
-  p.visto = true; p.t = 0; salvarV();
-  track("video_concluido", v.titulo, modo, true);
-  if (marcar) marcar();
-  abrirAvaliacao("video:" + v.id);
+  const chave = "video:" + v.id, ok = unitPassou(chave), concluida = unidadeConcluida(chave), p = vp(v.id);
+  concluir.innerHTML = ok || concluida ? `${ICON.check}Conteúdo concluído` : `${ICON.check}${p.visto ? "Confirmar conclusão" : "Marcar conteúdo concluído"}`;
+  concluir.disabled = ok || concluida;
+  avaliar.innerHTML = ok ? `${ICON.check}Avaliação aprovada` : `${ICON.check}${concluida ? avaliacoes.units[chave] && avaliacoes.units[chave].tentativas ? "Refazer avaliação" : "Fazer avaliação" : "Confirme a conclusão para avaliar"}`;
+  avaliar.disabled = ok || !concluida;
 }
 function imprimirCertificado() {
   document.body.classList.add("print-certificado");
@@ -1185,9 +1266,9 @@ function videoPlayer(id) {
     </div><aside style="display:flex;flex-direction:column;gap:16px">
       ${v.capitulos.length ? `<div class="card"><div class="card-head"><h3>Capítulos</h3></div><div class="card-body">${v.capitulos.map((c) =>
         `<button class="chap" data-s="${c.s}" ${seek ? "" : "disabled"}><b>${esc(c.t)}</b><span>${esc(c.titulo)}</span></button>`).join("")}</div></div>` : ""}
-      ${anexos.length ? `<div class="card"><div class="card-head"><h3>Materiais da aula</h3></div><div class="card-body">${anexos.map((a) =>
+      ${anexos.length ? `<div class="card"><div class="card-head"><h3>Materiais opcionais da aula</h3></div><div class="card-body">${anexos.map((a) =>
         `<div class="anexo-row"><a class="anexo-link" data-mat="${esc(a.nome)}" ${matLink(a)}><span class="mat-ico">${esc(rotulo(a.ext))}</span><span>${esc(a.nome)}</span></a>
-          <button type="button" class="btn btn-ghost btn-sm" data-assess="${esc(materialKey(a))}">${botaoAvaliacao(materialKey(a))}</button></div>`).join("")}</div></div>` : ""}
+          <button type="button" class="btn btn-ghost btn-sm" data-concluir="${esc(materialKey(a))}">${unidadeConcluida(materialKey(a)) ? "Concluído" : "Marcar concluído"}</button><button type="button" class="btn btn-primary btn-sm" data-assess="${esc(materialKey(a))}">${botaoAvaliacao(materialKey(a))}</button></div>`).join("")}</div></div>` : ""}
       ${outros.length ? `<div class="card"><div class="card-head"><h3>Outros vídeos</h3></div><div class="card-body">${outros.slice(0, 8).map((o) =>
         `<div class="side-vid" data-go="video-${o.id}"><div class="vid-mini">${ICON.play}</div><div><strong>${esc(o.titulo)}</strong>${o.duracao ? `<br><span class="muted">${esc(o.duracao)}</span>` : ""}</div></div>`).join("")}</div></div>` : ""}
     </aside></div>`;
@@ -1195,17 +1276,16 @@ function videoPlayer(id) {
   marcar(); ligarYT(v, marcar);
   ligarBotoesAvaliacao($("#content"));
   $("#vConcluir").onclick = () => {
-    if (unitPassou("video:" + v.id)) return;
+    const chave = "video:" + v.id;
+    if (unitPassou(chave) || unidadeConcluida(chave)) return;
+    avaliacoes.units[chave] = { ...(avaliacoes.units[chave] || {}), concluida: true };
+    salvarAvaliacoes();
     p.visto = true; p.t = 0; salvarV();
     track("video_concluido", v.titulo, "manual", true);
     marcar();
-    toast("Vídeo concluído.");
+    toast("Conclusão do vídeo confirmada. A avaliação está liberada.");
   };
   $("#vAvaliar").onclick = () => {
-    if (unitPassou("video:" + v.id)) return;
-    p.visto = true; p.t = 0; salvarV();
-    track("video_concluido", v.titulo, "avaliação", true);
-    marcar();
     abrirAvaliacao("video:" + v.id);
   };
   $("#vVoltar").onclick = () => ir("videos");
@@ -1284,21 +1364,19 @@ function leitor(slug, n) {
   $("#stFoot").textContent = `${vis.size} de ${d.paginas} páginas abertas · use as setas ← → do teclado para trocar de página`;
   const cb = $("#conclBtn");
   const ab = $("#avalBtn");
-  const chaveAula = "aula:" + slug, aprovada = unitPassou(chaveAula);
-  cb.innerHTML = aprovada || p.concluida ? `${ICON.check}Concluída` : `${ICON.check}Concluir`;
-  cb.disabled = aprovada || p.concluida;
+  const chaveAula = "aula:" + slug, aprovada = unitPassou(chaveAula), concluida = unidadeConcluida(chaveAula);
+  cb.innerHTML = aprovada || concluida ? `${ICON.check}Leitura concluída` : `${ICON.check}Marcar leitura concluída`;
+  cb.disabled = aprovada || concluida;
   cb.onclick = () => {
     p.concluida = true; salvarProg();
     track("aula_concluida", d.titulo);
-    cb.innerHTML = `${ICON.check}Concluída`; cb.disabled = true;
-    toast("Aula concluída.");
+    cb.innerHTML = `${ICON.check}Leitura concluída`; cb.disabled = true;
+    ab.disabled = false; ab.innerHTML = botaoAvaliacao(chaveAula);
+    toast("Leitura concluída. A avaliação está liberada.");
   };
-  ab.innerHTML = aprovada ? `${ICON.check}Avaliação aprovada` : `${ICON.check}Concluir e fazer avaliação`;
-  ab.disabled = aprovada;
-  ab.onclick = () => {
-    p.concluida = true; salvarProg();
-    abrirAvaliacao(chaveAula);
-  };
+  ab.innerHTML = botaoAvaliacao(chaveAula);
+  ab.disabled = aprovada || !concluida;
+  ab.onclick = () => abrirAvaliacao(chaveAula);
   aplicarZoom();
   if (n < d.paginas) { const pre = new Image(); pre.src = pgImg(slug, n + 1); }
 }

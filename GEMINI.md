@@ -111,6 +111,12 @@ Um único `<script>` dentro de uma IIFE. Seções (em ordem), todas marcadas com
 ### `localStorage` (chaves)
 `trein_nome`, `trein_nome_skip`, `trein_uid` (id anônimo do aparelho), `trein_prog` (aulas: páginas vistas/última/concluída), `trein_videos` (vídeos: `{visto, t}` por id), `trein_avaliacoes` (notas, tentativas e aprovação de cada unidade e da prova final), `trein_ultimo`, `trein_ultimo_video`, `trein_tema`, `trein_zoom`. No admin: `trein_admin_token` (token do GitHub), `trein_admin_senha` (senha das métricas). `sessionStorage`: `trein_sess`.
 
+### Trilha obrigatória e avaliações
+
+Para a prova final/certificado, são obrigatórios exatamente `aula:aula-uefi` e os materiais identificados pelas URLs `materiais/parte-01-seguranca-e-fundamentos.pdf` até `materiais/parte-05-conectores-placas-e-diagnostico.pdf`. A lista é definida por IDs/URLs exatos, nunca por tags genéricas. Bônus, pack de mapas, vídeos, anexos e manual do Windows são opcionais.
+
+Uma avaliação de unidade só abre depois de a conclusão ser marcada no fluxo do conteúdo. A leitura da aula usa o botão de conclusão do leitor; PDFs e vídeos exigem confirmação explícita, separada de abrir/assistir. Cada prova tem 10 questões, uma por tela, navegação anterior/próxima e aprovação em 7/10. Reprovar preserva páginas, conclusão e demais aprovações. Registros existentes em `trein_avaliacoes` não são apagados; avaliações antigas aprovadas continuam aprovadas.
+
 ---
 
 ## 5. Arquitetura do `admin.html`
